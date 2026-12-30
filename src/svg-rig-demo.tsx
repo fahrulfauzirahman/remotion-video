@@ -165,9 +165,11 @@ const SvgRigDemoScene: React.FC<SvgRigDemoProps> = (props) => {
   const phase = (frame - 0.6 * fps) / fps / 0.55; // satu langkah penuh = 0.55s
   const nod = seg(frame, 4.6 * fps, 5.2 * fps) * (1 - seg(frame, 5.6 * fps, 6.2 * fps)) * 4
     + seg(frame, 6.0 * fps, 6.6 * fps) * (1 - seg(frame, 7.0 * fps, 7.6 * fps)) * 4;
-  const camX = interpolate(frame, [0.6 * fps, 4.2 * fps], [0, -40], clamp);
+  const camX = interpolate(frame, [0.6 * fps, 4.2 * fps], [0, -24], clamp);
 
   const charPop = seg(frame, 0.6 * fps, 1.3 * fps);
+  const archScale = 0.96 + 0.04 * seg(frame, 0.4 * fps, 1.4 * fps);
+  const shadowScale = (0.94 + 0.06 * charPop) * (walking ? 1 : 1.08);
 
   return (
     <AbsoluteFill style={{ overflow: "hidden", backgroundColor: "#BFDBFE", fontFamily: FONT_STACK }}>
@@ -177,7 +179,7 @@ const SvgRigDemoScene: React.FC<SvgRigDemoProps> = (props) => {
           position: "absolute",
           inset: 0,
           background: "linear-gradient(180deg,#7FB2E0 0%,#A8D2F2 45%,#CFE6F8 75%,#E8F3FB 100%)",
-          translate: `${camX * 0.4}px 0px`,
+          translate: `${camX * 0.35}px 0px`,
           width: "112%",
         }}
       />
@@ -187,12 +189,12 @@ const SvgRigDemoScene: React.FC<SvgRigDemoProps> = (props) => {
         style={{
           position: "absolute",
           left: "50%",
-          top: 520,
-          width: 900,
-          height: 900,
+          top: 590,
+          width: 860,
+          height: 860,
           translate: `calc(-50% + ${camX * 0.5}px) 0px`,
-          scale: `${0.92 + 0.08 * seg(frame, 0.4 * fps, 1.4 * fps)}`,
-          transformOrigin: "50% 78%",
+          scale: `${archScale}`,
+          transformOrigin: "50% 82%",
         }}
       >
         <svg viewBox="0 0 720 720" width="100%" height="100%" style={{ display: "block", overflow: "visible" }}>
@@ -210,7 +212,7 @@ const SvgRigDemoScene: React.FC<SvgRigDemoProps> = (props) => {
           left: -60,
           right: -60,
           bottom: 0,
-          height: 430,
+          height: 470,
           backgroundColor: "#7FC97F",
           translate: `${camX}px 0px`,
         }}
@@ -221,39 +223,43 @@ const SvgRigDemoScene: React.FC<SvgRigDemoProps> = (props) => {
           left: -60,
           right: -60,
           bottom: 0,
-          height: 170,
+          height: 200,
           backgroundColor: "#F2C894",
           borderTop: "6px solid rgba(150,105,60,0.35)",
           translate: `${camX}px 0px`,
         }}
       />
 
-      {/* bayangan SVG asli (mengecil saat karakter berhenti) */}
+      {/* bayangan SVG asli — ditempatkan tepat di bawah sepatu */}
       <div
         style={{
           position: "absolute",
           left: "50%",
-          bottom: 196,
-          width: 640,
-          height: 640,
-          translate: `calc(-50% + ${charX + camX * 0.5}px) 460px`,
-          scale: `${1 - walking * 0.06 + charPop * 0.0}`,
+          bottom: 512,
+          width: 560,
+          height: 560,
+          translate: `calc(-50% + 8px + ${charX + camX}px) 0px`,
+          scale: `${shadowScale}`,
+          opacity: 0.55 * charPop,
+          transformOrigin: "50% 86.5%",
         }}
       >
-        <svg viewBox="0 0 720 720" width="100%" height="100%" style={{ display: "block" }}>
+        <svg viewBox="0 0 720 720" width="100%" height="100%" style={{ display: "block", overflow: "visible" }}>
           <Paths group="shadow" />
         </svg>
       </div>
 
-      {/* karakter SVG hasil rig */}
+      {/* karakter SVG hasil rig — diperbesar dan diposisikan di lengkungan */}
       <div
         style={{
           position: "absolute",
           left: "50%",
-          bottom: 130,
-          width: 760,
-          height: 760,
-          translate: `calc(-50% + ${charX + camX * 0.5}px) 0px`,
+          bottom: 486,
+          width: 920,
+          height: 920,
+          translate: `calc(-50% + ${charX + camX}px) 0px`,
+          scale: `${0.94 + 0.06 * charPop}`,
+          transformOrigin: "50% 87%",
         }}
       >
         <RigStudent phase={phase} walkAmp={walking} nod={nod} />
@@ -319,7 +325,7 @@ const SvgRigDemoScene: React.FC<SvgRigDemoProps> = (props) => {
           position: "absolute",
           left: 0,
           right: 0,
-          top: 380,
+          top: 510,
           display: "flex",
           justifyContent: "center",
           opacity: ctaIn,
