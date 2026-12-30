@@ -5,6 +5,7 @@ import { ElevateCampusComposition } from "./brands/elevatecampus/template";
 import { FlatDemoComposition } from "./flat-demo";
 import { NewFlatCampusComposition } from "./new-flat-campus";
 import { GalauJurusanComposition } from "./galau-jurusan";
+import { GalauJurusanV2Composition } from "./galau-jurusan-v2";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -17,6 +18,8 @@ export const RemotionRoot: React.FC = () => {
       <NewFlatCampusComposition />
       {/* Video galau pilih jurusan (34s, VO+caption) — pakai CampusStudent beku. */}
       <GalauJurusanComposition />
+      {/* v2 Reels hook SMA 27s: VO cepat, safe-zone penuh, palet elevateCAMPUS. */}
+      <GalauJurusanV2Composition />
       <Folder name="elevateCAMPUS">
         <ElevateCampusComposition />
         <NadiaComposition />

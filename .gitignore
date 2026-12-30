@@ -13,3 +13,5 @@ props.json
 # File kerja generate VO (hasil jadi vo-full.mp3 yang di-commit)
 public/vo/_parts/
 public/vo/_nadia_parts/
+public/vo/_galau_parts/
+public/vo/_galau_v2_parts/
