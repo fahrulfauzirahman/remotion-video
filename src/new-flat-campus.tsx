@@ -17,9 +17,10 @@ import {
  * (thigh/knee/shin/foot, arm upper/forearm/elbow/hand, head/face), jadi kaki
  * bisa melangkah betulan dan ekspresi bisa diganti-ganti per adegan.
  * Path data diekstrak sekali ke ./rig-data.ts (lihat scripts/extract-rig.py).
- * Scene: mahasiswa masuk dari kiri sambil jalan di tempat -> berhenti,
- * melambaikan tangan (pose wave + goyang siku) -> ekspresi tertawa ->
- * caption + CTA muncul. 10 detik @30fps, 1080x1920.
+ * Scene: karakter berdiri diam dari awal (pose depan tidak enak untuk jalan),
+ * hanya badan atas dimainkan: lambaian tangan (pose wave + goyang siku),
+ * anggukan kepala, ganti ekspresi smile->laugh, blink sesekali.
+ * 10 detik @30fps, 1080x1920.
  */
 
 import { POSES, POSE_FACES, EXPRESSIONS, type RigNode, type SvgPath } from "./rig-data";
@@ -91,12 +92,10 @@ type ExprName = keyof typeof EXPRESSIONS;
 const CampusStudent: React.FC<{
   pose: PoseName;
   expression: ExprName;
-  step: number; // -1..1 fase langkah (sinus)
-  walkAmp: number; // 0..1 amplitudo jalan
   waveAmp: number; // 0..1 amplitudo lambaian
   nod: number; // derajat anggukan kepala tambahan
-  phase: number; // fase global (radian) untuk bob
-}> = ({ pose, expression, step, walkAmp, waveAmp, nod, phase }) => {
+  phase: number; // fase global (radian) untuk idle halus
+}> = ({ pose, expression, waveAmp, nod, phase }) => {
   const P = POSES[pose];
   const g = (name: string): RigNode => P.groups?.[name] ?? { paths: [] };
 
@@ -115,21 +114,23 @@ const CampusStudent: React.FC<{
     step: { f: { x: 946.7, y: 549.7 }, b: { x: 875.8, y: 544.2 } },
   };
   const hip = hips[pose];
-  const stepA = step * 16 * walkAmp;
-  const stepB = -step * 16 * walkAmp;
+  // kaki SENGAJA tidak dipakai bergerak: pose depan terlihat aneh kalau jalan.
+  // sudut langkah selalu 0 -> kaki menapak diam.
+  const stepA = 0;
+  const stepB = 0;
 
   // tangan lambaian: pivot siku pose wave (koordinat asli)
   const waveRot = Math.sin(phase * 2) * 14 * waveAmp;
   const elbowWave = { x: 631.5, y: 455.8 };
 
   // kepala: pivot leher bawah head_skin per pose
-  const headTilt = Math.sin(phase) * 1.2 * walkAmp + nod;
+  const headTilt = Math.sin(phase) * 1.2 + nod; // idle halus + anggukan (tanpa jalan)
   const neckP: Record<PoseName, { x: number; y: number }> = {
     hold: { x: 209.4, y: 346.1 },
     wave: { x: 555, y: 344.6 },
     step: { x: 917.2, y: 347.6 },
   };
-  const bob = -Math.abs(Math.sin(phase)) * 6 * walkAmp;
+  const bob = -Math.abs(Math.sin(phase)) * 2; // napas idle kecil, kaki tetap diam
 
   // ekspresi: fitur contoh diterjemahkan (tanpa skala) menyelaraskan pusat alis
   const BROW_C: Record<ExprName, { x: number; y: number }> = {
@@ -351,26 +352,17 @@ const NewFlatCampusScene: React.FC<NewFlatCampusProps> = (props) => {
   const ctaPulse = 1 + 0.03 * Math.sin(t * Math.PI * 2 * 0.9) * seg(frame, 8.3 * fps, 9 * fps, false);
 
   // ---- koreografi karakter kit ----
-  // masuk dari kiri sambil jalan di tempat (0.8s -> 3.4s)
-  const walkT = seg(frame, 0.8 * fps, 3.4 * fps);
-  const charX = interpolate(walkT, [0, 1], [-640, 0]);
-  const walking = frame > 0.8 * fps && frame < 3.4 * fps ? 1 : 0;
-  // pose: step saat berjalan -> hold berdiri -> wave melambaikan tangan
-  const pose: PoseName = frame < 3.4 * fps ? "step" : frame < 4.2 * fps ? "hold" : "wave";
-  // ekspresi: neutral saat jalan -> blink sesekali -> smile -> laugh saat melambai
-  const blinkOn = (t % 2.7) > 2.55 && t > 0.5;
-  const expression: ExprName = blinkOn
-    ? "blink"
-    : frame < 3.4 * fps
-      ? "neutral"
-      : frame < 5.2 * fps
-        ? "smile"
-        : "laugh";
+  // Karakter pose depan tidak didesain untuk jalan (kaki terlihat aneh kalau diayun),
+  // jadi dari awal DIAM di posisi final. Yang dimainkan hanya badan ATAS:
+  // lambaian tangan (4.2s-7.4s), anggukan kepala, ganti ekspresi, blink sesekali.
+  const pose: PoseName = frame < 4.2 * fps ? "hold" : "wave";
+  // (pose "step" tetap tersedia di kit, tapi tidak dipakai: kaki pose depan aneh kalau jalan)
+  const blinkOn = (t % 2.7) > 2.55 && t > 1.2;
+  const expression: ExprName = blinkOn ? "blink" : frame < 5.2 * fps ? "smile" : "laugh";
   const waveAmp = seg(frame, 4.2 * fps, 4.8 * fps) * (1 - seg(frame, 6.8 * fps, 7.4 * fps));
   const nod = seg(frame, 5.4 * fps, 6.0 * fps) * (1 - seg(frame, 6.4 * fps, 7.0 * fps)) * 5;
-  const stepPhase = ((frame - 0.8 * fps) / fps) * Math.PI * 2 * 1.15;
-  const step = Math.sin(stepPhase);
-  const phase = stepPhase;
+  // fase idle pelan untuk kepala/miring halus (bukan langkah)
+  const phase = t * Math.PI * 2 * 0.35;
 
   return (
     <AbsoluteFill style={{ overflow: "hidden", backgroundColor: "#9CC8EC", fontFamily: FONT_STACK }}>
@@ -442,7 +434,8 @@ const NewFlatCampusScene: React.FC<NewFlatCampusProps> = (props) => {
       <Tree x={1000} y={950} s={0.8} tone="#55B96A" delay={2.3 * fps} />
 
       {/* karakter utama: SVG kit user (Rig mahasiswa elevateCAMPUS)
-          viewBox pose ~234x617 (rasio 1:2.64) -> box 360x950 supaya tidak gepeng */}
+          viewBox pose ~234x617 (rasio 1:2.64) -> box 360x950. Berdiri diam,
+          hanya badan atas yang dimainkan (lambaian, anggukan, ekspresi). */}
       <div
         style={{
           position: "absolute",
@@ -450,8 +443,7 @@ const NewFlatCampusScene: React.FC<NewFlatCampusProps> = (props) => {
           bottom: 142,
           width: 360,
           height: 950,
-          translate: `${charX}px 0px`,
-          scale: `${0.7 + 0.3 * seg(frame, 0.8 * fps, 1.6 * fps)}`,
+          scale: `${0.94 + 0.06 * seg(frame, 0.8 * fps, 1.6 * fps)}`,
           transformOrigin: "50% 100%",
         }}
       >
@@ -470,8 +462,6 @@ const NewFlatCampusScene: React.FC<NewFlatCampusProps> = (props) => {
         <CampusStudent
           pose={pose}
           expression={expression}
-          step={step}
-          walkAmp={walking}
           waveAmp={waveAmp}
           nod={nod}
           phase={phase}
@@ -591,7 +581,7 @@ export const NewFlatCampusComposition = () => (
     defaultProps={{
       titleTop: "Belajar jadi",
       titleAccent: "lebih seru",
-      subtitle: "Karakter flat dari SVG kit — di-rig per grup, bisa jalan, melambai, dan berganti ekspresi.",
+      subtitle: "Karakter flat dari SVG kit — berdiri diam, badan atas saja yang dimainkan: lambaian, anggukan, ekspresi.",
       cta: "Coba bikin punyamu →",
     } satisfies NewFlatCampusProps}
   />
