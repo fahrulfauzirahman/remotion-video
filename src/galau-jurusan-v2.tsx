@@ -270,7 +270,7 @@ const GalauSceneV2: React.FC = () => {
         style={{
           position: "absolute",
           left: 33,
-          top: 625,
+          top: 643,
           width: 1013,
           height: 675,
           scale: `${0.94 + 0.06 * seg(frame, 0.1 * fps, 0.8 * fps)}`,
