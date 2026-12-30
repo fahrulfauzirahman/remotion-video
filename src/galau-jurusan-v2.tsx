@@ -191,21 +191,21 @@ const GalauSceneV2: React.FC = () => {
         style={{
           position: "absolute",
           left: -140,
-          top: -110,
-          width: 440,
-          height: 440,
+          top: 280,
+          width: 380,
+          height: 380,
           borderRadius: "50%",
           backgroundColor: C.gold200,
-          opacity: 0.55,
+          opacity: 0.45,
         }}
       />
       <div
         style={{
           position: "absolute",
           right: -180,
-          bottom: 120,
-          width: 520,
-          height: 520,
+          top: 980,
+          width: 460,
+          height: 460,
           borderRadius: "50%",
           backgroundColor: C.cream400,
           opacity: 0.9,
@@ -344,7 +344,7 @@ const GalauSceneV2: React.FC = () => {
           position: "absolute",
           left: 60,
           right: 140,
-          top: 558,
+          top: 618,
           display: "flex",
           justifyContent: "center",
           opacity: ctaIn,
