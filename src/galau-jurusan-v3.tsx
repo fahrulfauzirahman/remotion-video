@@ -186,9 +186,9 @@ const GalauSceneV3: React.FC = () => {
   // identik framing v2 yang sudah terverifikasi safe-zone-nya.
   const CAM_KEYS: [number, number, number, number][] = [
     [0, 1.0, 50, 50],
-    [138, 1.05, 25, 34], // beat 2: pan kiri + zoom tipis ke kartu jurusan
-    [246, 1.02, 50, 44], // beat 3: balik tengah, fokus karakter
-    [366, 1.05, 64, 36], // beat 4: pan kanan ke checklist
+    [138, 1.04, 45, 40], // beat 2: pan kiri tipis ke kartu jurusan
+    [246, 1.02, 50, 50], // beat 3: balik tengah, fokus karakter
+    [366, 1.04, 55, 42], // beat 4: pan kanan tipis ke checklist
     [507, 1.0, 50, 50], // beat 5: zoom-out penutup
   ];
   const camAt = (fr: number): [number, number, number] => {
