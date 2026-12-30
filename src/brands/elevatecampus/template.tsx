@@ -3,6 +3,7 @@ import {
   AbsoluteFill,
   Composition,
   Easing,
+  Img,
   Sequence,
   interpolate,
   spring,
@@ -40,8 +41,10 @@ import { C } from "./theme";
  * Semua teks bisa diganti lewat props. Durasi dihitung otomatis dari
  * numberOfAspects (lihat calculateMetadata) — jadi tinggal isi kontennya.
  *
- * Timing default @30fps: hook 5s, tiap aspek 9s (3 reveal @ ~2.6s),
- * catatan 6s, penutup 6s. VO Bahasa Indonesia (script:
+ * Timing default @30fps (TOTAL 87 DETIK — di bawah batas 89s):
+ * hook 8s, tiap aspek 19s (3 reveal @ 1.2/7.2/13.2s — lihat
+ * REVEAL_AT_S), catatan 11s, penutup 11s. VO santai ala cerita
+ * ke teman (script:
  * scripts/generate-vo.py) mulai di tiap caption muncul. Scene contoh "S1/S2/S3" memakai judul asli
  * referensi sebagai placeholder konten — ganti lewat props!
  */
@@ -103,14 +106,21 @@ export type TemplateProps = {
 
 const FPS_FALLBACK = 30;
 export const TIMING = {
-  hook: 5 * FPS_FALLBACK,
-  aspect: 9 * FPS_FALLBACK,
+  hook: 8 * FPS_FALLBACK,
+  aspect: 19 * FPS_FALLBACK,
 } as const;
 
-export const HOOK_FRAMES = 5 * FPS_FALLBACK;
-export const ASPECT_FRAMES = 9 * FPS_FALLBACK;
-export const NOTE_FRAMES = 6 * FPS_FALLBACK;
-export const OUTRO_FRAMES = 6 * FPS_FALLBACK;
+export const HOOK_FRAMES = 8 * FPS_FALLBACK;
+export const ASPECT_FRAMES = 19 * FPS_FALLBACK;
+export const NOTE_FRAMES = 11 * FPS_FALLBACK;
+export const OUTRO_FRAMES = 11 * FPS_FALLBACK;
+
+/**
+ * Reveal per aspek (dalam frame lokal scene, @fps): karakter tampil
+ * berurutan di 1.2s / 7.2s / 13.2s, caption menyusul 0.2s kemudian.
+ * Ini sumber kebenaran timing — scripts/generate-vo.py mengikutinya.
+ */
+export const REVEAL_AT_S = [1.2, 7.2, 13.2] as const;
 
 export const durationFor = (p: TemplateProps) =>
   HOOK_FRAMES +
@@ -219,18 +229,43 @@ const AnimatedTitle: React.FC<{
 
 // ---------------------------------------------------------------- scenes
 
+/**
+ * Ilustrasi referensi brand (PNG transparan / hero JPG) dari public/illustrations/.
+ * Dipakai apa adanya dari file yang dikirim user — bukan gambar ulang SVG.
+ */
+const Illus: React.FC<{
+  src: string;
+  width: number;
+  style?: React.CSSProperties;
+}> = ({ src, width, style }) => (
+  <Img
+    src={staticFile(src)}
+    style={{ width, height: "auto", display: "block", ...style }}
+  />
+);
+
 const HookScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const podiumH = [92, 140, 188];
-  const qT = interpolate(frame, [3.9 * fps, 4.5 * fps], [0, 1], {
+  const qT = interpolate(frame, [5.6 * fps, 6.2 * fps], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  // Hero trio (ilustrasi referensi) masuk di 2.2s; podium SVG lama keluar.
+  const heroIn = interpolate(frame, [2.2 * fps, 3.1 * fps], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.bezier(0.16, 1, 0.3, 1),
+  });
+  const podiumOut = interpolate(frame, [2.0 * fps, 2.9 * fps], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
   return (
     <AbsoluteFill>
       <SceneBackground />
-      <div style={{ position: "absolute", top: 505, left: "50%", translate: "-50% 0" }}>
+      <div style={{ position: "absolute", top: 505, left: "50%", translate: "-50% 0", opacity: podiumOut }}>
         <CampusBuilding width={860} />
       </div>
       <div
@@ -252,7 +287,7 @@ const HookScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
         <AnimatedTitle segments={p.hookTitle} fromFrame={10} />
       </div>
 
-      {/* podium + karakter */}
+      {/* podium + karakter (masuk dulu, lalu digantikan hero trio) */}
       <div
         style={{
           position: "absolute",
@@ -263,6 +298,7 @@ const HookScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
           justifyContent: "center",
           alignItems: "flex-end",
           gap: 14,
+          opacity: podiumOut,
         }}
       >
         {p.slots.map((s, i) => {
@@ -337,8 +373,24 @@ const HookScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
         })}
       </div>
 
+      {/* Ilustrasi trio referensi (hero) — gambar utuh, masuk lembut */}
+      <div
+        style={{
+          position: "absolute",
+          top: 520,
+          left: 0,
+          right: SAFE.right,
+          display: "flex",
+          justifyContent: "center",
+          opacity: heroIn,
+          translate: `0px ${(1 - heroIn) * 36}px`,
+        }}
+      >
+        <Illus src="illustrations/hero-trio.jpg" width={820} />
+      </div>
+
       <div style={{ position: "absolute", left: 0, right: 0, top: SAFE_BOTTOM_Y - 118, display: "flex", justifyContent: "center" }}>
-        <CaptionBar segments={p.hookCaption} fromFrame={6} />
+        <CaptionBar segments={p.hookCaption} fromFrame={10} />
       </div>
     </AbsoluteFill>
   );
@@ -347,8 +399,8 @@ const HookScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
 const AspectScene: React.FC<{ props: TemplateProps; aspect: Aspect; index: number }> = ({ props: p, aspect, index }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const revealAt = [0.7 * fps, 3.3 * fps, 5.9 * fps];
-  const captionStart = [0.9 * fps, 3.5 * fps, 6.1 * fps];
+  const revealAt = REVEAL_AT_S.map((s) => s * fps);
+  const captionStart = revealAt.map((f) => f + 0.2 * fps);
   const activeIdx = frame < revealAt[1] ? 0 : frame < revealAt[2] ? 1 : 2;
 
   return (
@@ -471,6 +523,11 @@ const AspectScene: React.FC<{ props: TemplateProps; aspect: Aspect; index: numbe
 const NoteScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const illusIn = interpolate(frame, [0.5 * fps, 1.4 * fps], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.bezier(0.16, 1, 0.3, 1),
+  });
   return (
     <AbsoluteFill>
       <SceneBackground />
@@ -508,7 +565,7 @@ const NoteScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
         }}
       >
         {p.noteCards.map((c, i) => (
-          <PopIn key={`${c.title}-${i}`} fromFrame={14 + i * 0.5 * fps}>
+          <PopIn key={`${c.title}-${i}`} fromFrame={30 + i * 1.1 * fps}>
             <div
               style={{
                 width: 380,
@@ -562,27 +619,24 @@ const NoteScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
         </div>
       </FadeSlide>
 
-      {/* 3 karakter celebrate kecil */}
+      {/* Ilustrasi referensi: mahasiswa lagi pusing (pas dengan catatan) */}
       <div
         style={{
           position: "absolute",
           left: 0,
-          right: 0,
+          right: SAFE.right,
           bottom: 575,
           display: "flex",
           justifyContent: "center",
-          gap: 24,
+          opacity: illusIn,
+          translate: `0px ${(1 - illusIn) * 30}px`,
         }}
       >
-        {p.slots.map((s, i) => (
-          <PopIn key={s.label} fromFrame={10 + i * 0.35 * fps}>
-            <Character skin={s.skin} hair={s.hair} shirt={s.shirt} pose="celebrate" width={205} />
-          </PopIn>
-        ))}
+        <Illus src="illustrations/stressed-boy.png" width={520} />
       </div>
 
       <div style={{ position: "absolute", left: 0, right: 0, top: SAFE_BOTTOM_Y - 118, display: "flex", justifyContent: "center" }}>
-        <CaptionBar segments={p.noteCaption} fromFrame={18} />
+        <CaptionBar segments={p.noteCaption} fromFrame={30} />
       </div>
       <div style={{ display: "none" }}>{frame}</div>
     </AbsoluteFill>
@@ -592,7 +646,7 @@ const NoteScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
 const OutroScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const chipAt = [0.9 * fps, 1.9 * fps, 2.9 * fps];
+  const chipAt = [1.4 * fps, 3.4 * fps, 5.4 * fps];
   return (
     <AbsoluteFill>
       <SceneBackground variant="red" />
@@ -747,7 +801,7 @@ const OutroScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
       </div>
 
       <div style={{ position: "absolute", left: 0, right: 0, top: SAFE_BOTTOM_Y - 118, display: "flex", justifyContent: "center" }}>
-        <CaptionBar segments={p.summaryCaption} fromFrame={20} />
+        <CaptionBar segments={p.summaryCaption} fromFrame={36} />
       </div>
     </AbsoluteFill>
   );
@@ -838,9 +892,9 @@ export const defaultElevateProps: TemplateProps = {
     { text: "perjuangkan?", highlight: true },
   ],
   hookCaption: [
-    { text: "S1, S2, atau S3: " },
+    { text: "Guys, jujur aja ya… S1, S2, atau S3 — " },
     { text: "gelar", highlight: true },
-    { text: " apa yang sedang kamu perjuangkan?" },
+    { text: " apa sih yang lagi kamu perjuangkan?" },
   ],
   slots: [
     { label: "S1", name: "Sarjana", skin: "hijab", shirt: C.red500, accent: C.red500 },
@@ -856,19 +910,31 @@ export const defaultElevateProps: TemplateProps = {
         {
           cardTitle: "Dasar ilmu & teknik",
           icon: "layers",
-          caption: [{ text: "Sarjana menguasai " }, { text: "dasar ilmu", highlight: true }, { text: " dan teknik." }],
+          caption: [
+            { text: "Buat S1, fokusnya ke " },
+            { text: "dasar ilmu", highlight: true },
+            { text: " dan teknik dulu, pelan-pelan aja." },
+          ],
         },
         {
           cardTitle: "Bidang spesifik",
           icon: "search",
           pose: "point",
-          caption: [{ text: "Magister mendalami " }, { text: "bidang spesifik", highlight: true }, { text: " secara profesional." }],
+          caption: [
+            { text: "Kalau S2, biasanya mendalami " },
+            { text: "bidang spesifik", highlight: true },
+            { text: " secara profesional." },
+          ],
         },
         {
           cardTitle: "Konsep baru",
           icon: "bulb",
           pose: "celebrate",
-          caption: [{ text: "Doktor mengembangkan " }, { text: "konsep baru", highlight: true }, { text: "." }],
+          caption: [
+            { text: "S3? Itu sudah level mengembangkan " },
+            { text: "konsep baru", highlight: true },
+            { text: "." },
+          ],
         },
       ],
     },
@@ -880,19 +946,31 @@ export const defaultElevateProps: TemplateProps = {
         {
           cardTitle: "Sistematis aplikatif",
           icon: "layers",
-          caption: [{ text: "Sarjana berpikir " }, { text: "sistematis", highlight: true }, { text: " dan aplikatif." }],
+          caption: [
+            { text: "Sarjana itu biasanya " },
+            { text: "sistematis", highlight: true },
+            { text: " dan aplikatif." },
+          ],
         },
         {
           cardTitle: "Analitis, kritis",
           icon: "gear",
           pose: "thinking",
-          caption: [{ text: "Magister: " }, { text: "analitis", highlight: true }, { text: ", kritis, dan strategis." }],
+          caption: [
+            { text: "Magister? " },
+            { text: "Analitis", highlight: true },
+            { text: ", kritis, dan strategis." },
+          ],
         },
         {
           cardTitle: "Strategis visioner",
           icon: "compass",
           pose: "point",
-          caption: [{ text: "Doktor berpikir " }, { text: "visioner", highlight: true }, { text: " untuk jangka panjang." }],
+          caption: [
+            { text: "Doktor cara berpikirnya " },
+            { text: "visioner", highlight: true },
+            { text: " — mikirin jangka panjang." },
+          ],
         },
       ],
     },
@@ -904,19 +982,31 @@ export const defaultElevateProps: TemplateProps = {
         {
           cardTitle: "Metodologi skripsi",
           icon: "book",
-          caption: [{ text: "Sarjana mengenal riset lewat " }, { text: "skripsi", highlight: true }, { text: "." }],
+          caption: [
+            { text: "Soal riset, sarjana kenalan dulu lewat " },
+            { text: "skripsi", highlight: true },
+            { text: "." },
+          ],
         },
         {
           cardTitle: "Riset terapan tesis",
           icon: "chart",
           pose: "point",
-          caption: [{ text: "Magister mengerjakan riset terapan lewat " }, { text: "tesis", highlight: true }, { text: "." }],
+          caption: [
+            { text: "Magister lanjut ke riset terapan lewat " },
+            { text: "tesis", highlight: true },
+            { text: "." },
+          ],
         },
         {
           cardTitle: "Riset fundamental",
           icon: "rocket",
           pose: "celebrate",
-          caption: [{ text: "Doktor menghasilkan " }, { text: "pengetahuan baru", highlight: true }, { text: "." }],
+          caption: [
+            { text: "Doktor? Menghasilkan " },
+            { text: "pengetahuan baru", highlight: true },
+            { text: "." },
+          ],
         },
       ],
     },
@@ -927,9 +1017,9 @@ export const defaultElevateProps: TemplateProps = {
     { text: "tugas akhir tidak harus satu bentuk" },
   ],
   noteCaption: [
-    { text: "Catatan: tugas akhir " },
-    { text: "tidak harus", highlight: true },
-    { text: " skripsi, tesis, atau disertasi." },
+    { text: "Oh iya — tugas akhir itu " },
+    { text: "nggak harus", highlight: true },
+    { text: " selalu skripsi, tesis, atau disertasi, kok." },
   ],
   noteCards: [
     { title: "Skripsi · Tesis · Disertasi", icon: "book", accent: C.red500 },
@@ -946,7 +1036,7 @@ export const defaultElevateProps: TemplateProps = {
   summaryCaption: [
     { text: "Jadi: " },
     { text: "kuasai", highlight: true },
-    { text: ", kembangkan, lalu perbarui ilmu." },
+    { text: ", kembangkan, lalu perbarui ilmu. Santai aja, semua ada prosesnya." },
   ],
   summaryItems: ["Kuasai", "Kembangkan", "Perbarui"],
   ctaText: "",

@@ -2,27 +2,20 @@
 """
 Generate voice-over (VO) Bahasa Indonesia untuk template elevateCAMPUS.
 
-Teks di bawah HARUS sinkron dengan caption di template.tsx
-(defaultElevateProps) — urutan & kalimatnya sama persis, supaya VO,
-caption, dan reveal visual bergerak bersamaan.
+Gaya: santai, kayak cerita ke teman ("perendah pitch" dari versi cepat
+sebelumnya — baca pelan, jeda natural, TAPI tetap di dalam slot reveal).
+Rate edge-tts cuma -5% (sebelumnya +20%); kalimat yang masih lebih
+panjang dari slot-nya dinormalisasi pakai atempo seperlunya (maks 1.6x),
+selebihnya di-pad diam. Jadi pacing terasa santai tapi sinkron tidak geser.
 
-Timing target (sama dengan template @30fps):
-  hook   : mulai 0.3s
-  aspek  : reveal @ 0.7 / 3.3 / 5.9 dtk di dalam scene (9 dtk per aspek)
-  catatan: mulai 0.6 dtk di dalam scene
-  penutup: mulai 0.7 dtk di dalam scene
-
-Strategi sinkron (penting):
-  Setiap kalimat di-generate dengan edge-tts (rate +20%), lalu
-  DINORMALISASI ke slot reveal-nya pakai atempo ATAU apad-trim:
-  kalimat tidak boleh lebih panjang dari slot-nya; kalau lebih
-  panjang ia dipercepat (atempo maks 2x) supaya pas. Ini mencegah
-  VO "bocor" ke reveal berikutnya secara kumulatif — masalah yang
-  terjadi kalau kalimat dibiarkan mengalir bebas.
+Timing target (sama dengan template @30fps, TOTAL 87 detik):
+  hook   : 8 dtk   (VO mulai 0.4s)
+  aspek  : 19 dtk per aspek, reveal @ 1.2 / 7.2 / 13.2 dtk di dalam scene
+  catatan: 11 dtk  (VO mulai 1.0 dtk)
+  penutup: 11 dtk  (VO mulai 1.2 dtk)
 
 Semua chunk dinormalisasi ke WAV 44.1kHz mono s16, lalu digabung
-pakai filter `concat` ffmpeg (bukan concat demuxer, yang rapuh
-terhadap campuran wav/mp3).
+pakai filter `concat` ffmpeg (bukan concat demuxer).
 
 Cara jalanin (sekali saja, lalu commit hasilnya — render CI tidak
 perlu menjalankan script ini, tinggal memakai file jadinya):
@@ -41,43 +34,54 @@ from pathlib import Path
 import edge_tts
 
 VOICE = "id-ID-GadisNeural"  # perempuan Indonesia, natural
-RATE = "+20%"  # lebih cepat agar pas di slot reveal yang ketat
+RATE = "-5%"  # santai — pelan dikit, kayak cerita ke teman
 OUT_DIR = Path(__file__).resolve().parent.parent / "public" / "vo"
 WORK = OUT_DIR / "_parts"
 
 FPS = 30
-HOOK = 5 * FPS
-ASPECT = 9 * FPS
-NOTE = 6 * FPS
-OUTRO = 6 * FPS
+HOOK = 8 * FPS
+ASPECT = 19 * FPS
+NOTE = 11 * FPS
+OUTRO = 11 * FPS
 ASPECTS = 3  # samakan dengan jumlah aspek di defaultElevateProps
 
-# (start_frame, teks, slot_durasi_dtk) — teks = caption template persis.
-# slot = waktu sampai reveal/scene berikutnya; audio dinormalisasi ke slot ini.
+# (start_frame, teks, slot_durasi_dtk) — kalimat terakhir = caption template
+# untuk kalimat yang sama, supaya yang dibaca VO dan yang tampil sinkron.
 LINES: list[tuple[int, str, float]] = [
-    (int(0.3 * FPS), "S1, S2, atau S3: gelar apa yang sedang kamu perjuangkan?", 5.3),
-    # Aspek 1 — mulai di frame HOOK
-    (HOOK + int(0.9 * FPS), "Sarjana menguasai dasar ilmu dan teknik.", 2.6),
-    (HOOK + int(3.5 * FPS), "Magister mendalami bidang spesifik secara profesional.", 2.6),
-    (HOOK + int(6.1 * FPS), "Doktor mengembangkan konsep baru.", 2.7),
-    # Aspek 2
-    (HOOK + ASPECT + int(0.9 * FPS), "Sarjana berpikir sistematis dan aplikatif.", 2.6),
-    (HOOK + ASPECT + int(3.5 * FPS), "Magister: analitis, kritis, dan strategis.", 2.6),
-    (HOOK + ASPECT + int(6.1 * FPS), "Doktor berpikir visioner untuk jangka panjang.", 2.7),
-    # Aspek 3
-    (HOOK + 2 * ASPECT + int(0.9 * FPS), "Sarjana mengenal riset lewat skripsi.", 2.6),
-    (HOOK + 2 * ASPECT + int(3.5 * FPS), "Magister mengerjakan riset terapan lewat tesis.", 2.6),
-    (HOOK + 2 * ASPECT + int(6.1 * FPS), "Doktor menghasilkan pengetahuan baru.", 2.7),
-    # Catatan
-    (HOOK + ASPECTS * ASPECT + int(0.6 * FPS), "Catatan: tugas akhir tidak harus skripsi, tesis, atau disertasi.", 5.2),
-    # Penutup
-    (HOOK + ASPECTS * ASPECT + NOTE + int(0.7 * FPS), "Jadi: kuasai, kembangkan, lalu perbarui ilmu.", 5.1),
+    # --- Hook (8 dtk) ---
+    (int(0.4 * FPS), "Guys, jujur aja ya… S1, S2, atau S3 — gelar apa sih yang lagi kamu perjuangkan sekarang?", 7.4),
+    # --- Aspek 1 · Fokus belajar (mulai frame 8s; reveal 1.2/7.2/13.2) ---
+    (HOOK + int(1.2 * FPS), "Gini, buat yang masih S1, fokusnya ke dasar ilmu dan teknik dulu, pelan-pelan aja.", 5.8),
+    (HOOK + int(7.2 * FPS), "Nah, kalau sudah S2, biasanya mulai mendalami satu bidang spesifik secara profesional.", 5.8),
+    (HOOK + int(13.2 * FPS), "Terus kalau S3, itu sudah level mengembangkan ilmu dan konsep baru.", 5.6),
+    # --- Aspek 2 · Cara berpikir utama ---
+    (HOOK + ASPECT + int(1.2 * FPS), "Cara mikirnya juga beda. Sarjana itu biasanya sistematis dan aplikatif.", 5.8),
+    (HOOK + ASPECT + int(7.2 * FPS), "Magister? Analitis, kritis, dan strategis. Lebih tajam ngelihat masalahnya.", 5.8),
+    (HOOK + ASPECT + int(13.2 * FPS), "Sedangkan doktor, cara berpikirnya visioner — mikirin dampak jangka panjang.", 5.6),
+    # --- Aspek 3 · Hubungan dengan riset ---
+    (HOOK + 2 * ASPECT + int(1.2 * FPS), "Soal riset, sarjana kenalan dulu lewat skripsi.", 5.8),
+    (HOOK + 2 * ASPECT + int(7.2 * FPS), "Magister lanjut ke riset terapan lewat tesis.", 5.8),
+    (HOOK + 2 * ASPECT + int(13.2 * FPS), "Dan doktor? Menghasilkan pengetahuan yang benar-benar baru.", 5.6),
+    # --- Catatan (11 dtk, muat gambar stressed-boy/thinking-girl) ---
+    (HOOK + ASPECTS * ASPECT + int(1.0 * FPS), "Oh iya, satu catatan penting. Tugas akhir itu nggak harus selalu skripsi, tesis, atau disertasi, kok.", 9.6),
+    # --- Penutup (11 dtk) ---
+    (HOOK + ASPECTS * ASPECT + NOTE + int(1.2 * FPS), "Jadi intinya gini ya… kuasai dulu, kembangkan, lalu perbarui ilmu. Santai aja, semua ada prosesnya.", 9.6),
 ]
 
 
 async def gen_line(text: str, out: Path) -> None:
-    communicate = edge_tts.Communicate(text, VOICE, rate=RATE)
-    await communicate.save(str(out))
+    last_exc: Exception | None = None
+    for attempt in range(5):
+        try:
+            communicate = edge_tts.Communicate(text, VOICE, rate=RATE)
+            await communicate.save(str(out))
+            return
+        except Exception as exc:  # IncompleteAudio dsb. — server kadang putus
+            last_exc = exc
+            wait = 2 * (attempt + 1)
+            print(f"    retry {attempt + 1}/5 ({exc.__class__.__name__}) tunggu {wait}s…")
+            await asyncio.sleep(wait)
+    raise RuntimeError(f"Gagal generate VO setelah 5 percobaan: {text}") from last_exc
 
 
 def run(cmd: list[str]) -> None:
@@ -94,13 +98,17 @@ def duration_of(path: Path) -> float:
 
 
 def normalize_to_slot(src: Path, dst: Path, slot_s: float) -> float:
-    """Potong/cepatkan audio src agar tepat sepanjang slot_s (dtk)."""
+    """Potong/cepatkan audio src agar tepat sepanjang slot_s (dtk).
+    Maks atempo 1.6x — di atas itu kalimat kepotong dan tidak enak didengar."""
     dur = duration_of(src)
     if dur <= slot_s:
         vf = f"apad=whole_dur={slot_s:.3f},atrim=end={slot_s:.3f}"
-        algo = "pad"
+        algo = "pad (kalimat selesai duluan, sisa slot diam)"
     else:
-        factor = min(2.0, dur / slot_s)
+        factor = dur / slot_s
+        if factor > 1.6:
+            print(f"    PERINGATAN: kalimat butuh atempo x{factor:.2f} (>1.6x) — pertimbangkan potong teksnya")
+            factor = 1.6
         vf = f"atempo={factor:.4f},apad=whole_dur={slot_s:.3f},atrim=end={slot_s:.3f}"
         algo = f"atempo x{factor:.2f}"
     run([
@@ -151,8 +159,6 @@ def main() -> int:
         actual = normalize_to_slot(raw, norm, slot_s)
         chunks.append(norm)
         cursor += actual
-        # Koreksi drift kecil: kalau normalisasi sedikit meleset,
-        # kursor mengikuti posisi aktual; gap berikutnya menyerapnya.
 
     tail = total_s - cursor
     if tail > 0.02:

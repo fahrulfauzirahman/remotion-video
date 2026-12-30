@@ -9,7 +9,7 @@ Struktur: `src/brands/elevatecampus/` (theme, characters, icons, layout, templat
 - Folder: `elevateCAMPUS/ElevateCampus-Template` di Studio
 - Ukuran: 1080×1920 (9:16), 30fps
 - Durasi: otomatis — hook 5s + aspek (9s × jumlah aspek) + catatan 6s (opsional) + penutup 6s.
-  Default 3 aspek + catatan = 44 detik.
+  Default 3 aspek + catatan + penutup = **87 detik** (hook 8s + 3×19s + catatan 11s + penutup 11s) — di bawah batas 89s.
 
 ## Cara bikin video baru (tinggal isi props)
 
@@ -63,9 +63,9 @@ Semua teks template memakai `FONT` dari file itu. Jangan pakai system-ui untuk b
 ## Voice-over (VO)
 
 Template memakai VO Bahasa Indonesia agar narasi sinkron dengan caption:
-suara `id-ID-GadisNeural` (edge-tts), digabung pakai ffmpeg.
+suara `id-ID-GadisNeural` (edge-tts, rate -5% — santai ala cerita ke teman), digabung pakai ffmpeg.
 
-- Audio jadi: `public/vo/vo-full.mp3` (44 detik, sinkron per-reveal)
+- Audio jadi: `public/vo/vo-full.mp3` (87 detik, sinkron per-reveal @ 1.2/7.2/13.2s)
 - Script: `scripts/generate-vo.py` — teks di script HARUS sama dengan
   caption di `defaultElevateProps` (template.tsx)
 - Kontrol di props: `voSrc` (kosong `""` = tanpa VO)
@@ -80,3 +80,15 @@ Ganti naskahnya:
 ```
 
 Ganti suara: ubah `VOICE` di script (contoh lain: `id-ID-ArdiNeural` — laki-laki).
+
+## Ilustrasi referensi (dari file user)
+
+Di `public/illustrations/`:
+
+| File | Dipakai di |
+|---|---|
+| `hero-trio.jpg` | Hook (menggantikan podium SVG setelah 2 dtk) |
+| `stressed-boy.png` | Scene catatan (transparan, di atas background cream) |
+| `thinking-girl.png`, `desk-girl.png`, `thinking-boy.png` | Tersedia untuk scene berikutnya — belum dipasang di template default |
+
+Karakter SVG tetap dipakai di scene aspek (pose per reveal).
