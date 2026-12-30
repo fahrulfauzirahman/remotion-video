@@ -1,0 +1,93 @@
+name: Render Remotion Video
+
+# Render di GitHub Actions, hasil MP4 di-upload sebagai Artifact.
+# Cara pakai:
+#   1) Manual: tab Actions -> "Render Remotion Video" -> Run workflow
+#      (pilih composition + optional props JSON)
+#   2) Otomatis: push file changes ke branch `render/**`
+#      contoh: git push origin HEAD:render/my-video-v1
+#
+# Download hasil: buka run terakhir -> bagian Artifacts -> out/*.mp4
+
+on:
+  workflow_dispatch:
+    inputs:
+      composition:
+        description: "Composition ID (lihat: npx remotion compositions)"
+        required: false
+        default: "MyComp"
+        type: string
+      props:
+        description: 'Input props JSON, contoh: {"title":"Halo"} (kosongkan = defaultProps)'
+        required: false
+        default: ""
+        type: string
+      output:
+        description: "Nama file output"
+        required: false
+        default: "out/video.mp4"
+        type: string
+  push:
+    branches:
+      - "render/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: List compositions
+        run: npx remotion compositions src/index.ts
+
+      - name: Render video
+        env:
+          # Optional: isi secret REMOTION_LICENSE_KEY di Settings > Secrets kalau butuh.
+          # Kosong = tidak dikirim (aman untuk personal/Hobby).
+          REMOTION_LICENSE_KEY: ${{ secrets.REMOTION_LICENSE_KEY }}
+          COMPOSITION: ${{ inputs.composition || 'MyComp' }}
+          PROPS: ${{ inputs.props }}
+          OUTPUT: ${{ inputs.output || 'out/video.mp4' }}
+        run: |
+          mkdir -p "$(dirname "$OUTPUT")"
+          if [ -n "$PROPS" ]; then
+            echo "$PROPS" > props.json
+            PROPS_ARG="--props=props.json"
+          else
+            PROPS_ARG=""
+          fi
+          if [ -n "$REMOTION_LICENSE_KEY" ]; then
+            LICENSE_ARG="--license-key=$REMOTION_LICENSE_KEY"
+          else
+            LICENSE_ARG=""
+          fi
+          # shellcheck disable=SC2086
+          npx remotion render "$COMPOSITION" "$OUTPUT" $PROPS_ARG $LICENSE_ARG
+
+      - name: Upload video artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: remotion-video-${{ github.run_number }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 30
