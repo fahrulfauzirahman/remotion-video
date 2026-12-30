@@ -99,10 +99,17 @@ const CampusStudent: React.FC<{
   const P = POSES[pose];
   const g = (name: string): RigNode => P.groups?.[name] ?? { paths: [] };
 
-  // viewBox DISAMAKAN untuk semua pose (lebar digabung 83..1012, tinggi 176..795)
-  // supaya ukuran karakter tidak berubah saat pose berganti. Tumpuan kaki
-  // (bawah viewBox, y=795) juga sama -> tidak ada lonjakan posisi.
-  const vb = { x: 83, y: 176, w: 929, h: 619 };
+  // viewBox DISAMAKAN ukurannya untuk semua pose (929x619) supaya skala
+  // karakter tidak berubah saat pose berganti; hanya asal-x yang digeser
+  // per pose (pusat karakter sheet: hold 200, wave 580.5, step 902.5 ->
+  // semua dipetakan ke tengah viewBox 464.5). Tinggi & tumpuan kaki (y=795)
+  // sama -> tidak ada lonjakan posisi antar-pose.
+  const poseBox: Record<PoseName, { x: number; y: number; w: number; h: number }> = {
+    hold: { x: -264.5, y: 176, w: 929, h: 619 },
+    wave: { x: 116, y: 176, w: 929, h: 619 },
+    step: { x: 438, y: 176, w: 929, h: 619 },
+  };
+  const vb = poseBox[pose];
 
   // pivot pangkal paha per pose: tengah-atas bbox paha (koordinat asli pose itu)
   const hips: Record<PoseName, { f: { x: number; y: number }; b: { x: number; y: number } }> = {
@@ -435,14 +442,13 @@ const NewFlatCampusScene: React.FC<NewFlatCampusProps> = (props) => {
       <Tree x={1000} y={950} s={0.8} tone="#55B96A" delay={2.3 * fps} />
 
       {/* karakter utama: SVG kit user (Rig mahasiswa elevateCAMPUS)
-          viewBox bersama semua pose 929x619 (1.5:1) -> box 1350x900 supaya
-          skala tidak berubah antar-pose. Karakternya sendiri menempati
-          x 435..722 di frame itu, jadi offset kiri menggesernya ke tengah.
-          Berdiri diam, hanya badan atas yang dimainkan. */}
+          viewBox semua pose 929x619 (1.5:1) -> box 1350x900 di tengah layar,
+          skala sama untuk semua pose. Karakter ada di tengah viewBox,
+          jadi box ditaruh tepat di tengah (left = (1080-1350)/2). */}
       <div
         style={{
           position: "absolute",
-          left: -285,
+          left: -135,
           bottom: 142,
           width: 1350,
           height: 900,
