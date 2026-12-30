@@ -7,6 +7,7 @@ import { NewFlatCampusComposition } from "./new-flat-campus";
 import { GalauJurusanComposition } from "./galau-jurusan";
 import { GalauJurusanV2Composition } from "./galau-jurusan-v2";
 import { GalauJurusanV3Composition } from "./galau-jurusan-v3";
+import { TakutApaComposition } from "./takut-apa";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -23,6 +24,8 @@ export const RemotionRoot: React.FC = () => {
       <GalauJurusanV2Composition />
       {/* v3: VO semangat 21s + kamera zoom/pan per beat, penutup tanpa "bisa kok". */}
       <GalauJurusanV3Composition />
+      {/* "Kamu Sebenarnya Takut Apa?" 30s — direct-to-camera, kamera grand per beat. */}
+      <TakutApaComposition />
       <Folder name="elevateCAMPUS">
         <ElevateCampusComposition />
         <NadiaComposition />
