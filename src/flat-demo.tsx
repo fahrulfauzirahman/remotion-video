@@ -328,7 +328,7 @@ const FlatDemoScene: React.FC<FlatDemoProps> = (props) => {
             <circle cx={68} cy={262} r={12} fill="#FFD9B3" />
           </g>
           {/* lengan kanan — melambai setelah tiba */}
-          <g transform={`rotate(${interpolate(wave, [0, 1], [legSwing * 0.0, -128])} 142 152)`}>
+          <g transform={`rotate(${interpolate(wave, [0, 1], [legSwing * 0.0, -96])} 142 152)`}>
             <rect x={130} y={150} width={24} height={108} rx={12} fill="#FF6B6B" />
             <circle cx={142} cy={262} r={13} fill="#FFD9B3" />
           </g>
@@ -421,7 +421,7 @@ const FlatDemoScene: React.FC<FlatDemoProps> = (props) => {
           position: "absolute",
           left: 0,
           right: 0,
-          top: 1320,
+          top: 1178,
           display: "flex",
           justifyContent: "center",
           opacity: ctaIn,
