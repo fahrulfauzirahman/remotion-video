@@ -412,8 +412,8 @@ const FlatDemoScene: React.FC<FlatDemoProps> = (props) => {
         <Student shirt="#FFD93D" pants="#8A5A33" skin="#C68642" hair="#21150F" hijab />
       </div>
 
-      {/* chip melayang — digeser turun supaya tidak bertabrakan dengan kepala karakter */}
-      <div style={{ position: "absolute", left: 150, top: 1130, display: "flex", gap: 16 }}>
+      {/* chip melayang — digeser turun + ke kiri supaya tidak bertabrakan dengan kepala karakter */}
+      <div style={{ position: "absolute", left: 60, top: 1140, display: "flex", gap: 16 }}>
         <Chip label="Kampus" at={2.2 * fps} tone="#12324F" />
         <Chip label="Teman" at={2.7 * fps} tone="#3E9B4F" />
         <Chip label="Masa depan" at={3.2 * fps} tone="#FF6B6B" />
