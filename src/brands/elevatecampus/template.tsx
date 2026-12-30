@@ -230,8 +230,10 @@ const AnimatedTitle: React.FC<{
 // ---------------------------------------------------------------- scenes
 
 /**
- * Ilustrasi referensi brand (PNG transparan / hero JPG) dari public/illustrations/.
- * Dipakai apa adanya dari file yang dikirim user — bukan gambar ulang SVG.
+ * Sprite karakter HASIL ISOLASI dari ilustrasi referensi user
+ * (scripts/isolate-sprites.py -> public/sprites/). Yang ditampilkan
+ * adalah KARAKTERNYA saja (background & prop dibuang), bukan gambar
+ * utuh — sprite inilah yang dianimasikan dengan motion yang sama.
  */
 const Illus: React.FC<{
   src: string;
@@ -252,7 +254,7 @@ const HookScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  // Hero trio (ilustrasi referensi) masuk di 2.2s; podium SVG lama keluar.
+  // Karakter isolate (sprite) masuk di 2.2s; podium SVG lama keluar.
   const heroIn = interpolate(frame, [2.2 * fps, 3.1 * fps], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -287,7 +289,7 @@ const HookScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
         <AnimatedTitle segments={p.hookTitle} fromFrame={10} />
       </div>
 
-      {/* podium + karakter (masuk dulu, lalu digantikan hero trio) */}
+      {/* podium + karakter (masuk dulu, lalu digantikan sprite isolate) */}
       <div
         style={{
           position: "absolute",
@@ -373,20 +375,31 @@ const HookScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
         })}
       </div>
 
-      {/* Ilustrasi trio referensi (hero) — gambar utuh, masuk lembut */}
+      {/* Karakter isolate (sprite) — tiga mahasiswa dari ilustrasi referensi,
+          background merah & properti dibuang, karakternya yang dianimasikan */}
       <div
         style={{
           position: "absolute",
-          top: 520,
+          top: 500,
           left: 0,
           right: SAFE.right,
           display: "flex",
           justifyContent: "center",
+          alignItems: "flex-end",
+          gap: 8,
           opacity: heroIn,
           translate: `0px ${(1 - heroIn) * 36}px`,
         }}
       >
-        <Illus src="illustrations/hero-trio.jpg" width={820} />
+        <div style={{ translate: `0px ${Math.sin(frame / fps * (Math.PI * 2 / 2.6)) * 7}px` }}>
+          <Illus src="sprites/nadia-smile.png" width={290} />
+        </div>
+        <div style={{ translate: `0px ${Math.sin(frame / fps * (Math.PI * 2 / 2.9) + 0.8) * 7}px` }}>
+          <Illus src="sprites/avatar-raka.png" width={250} />
+        </div>
+        <div style={{ translate: `0px ${Math.sin(frame / fps * (Math.PI * 2 / 2.6) + 1.6) * 7}px` }}>
+          <Illus src="sprites/avatar-sinta.png" width={290} />
+        </div>
       </div>
 
       <div style={{ position: "absolute", left: 0, right: 0, top: SAFE_BOTTOM_Y - 118, display: "flex", justifyContent: "center" }}>
@@ -619,20 +632,21 @@ const NoteScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
         </div>
       </FadeSlide>
 
-      {/* Ilustrasi referensi: mahasiswa lagi pusing (pas dengan catatan) */}
+      {/* Karakter isolate: mahasiswa lagi pusing (sprite, bukan gambar utuh).
+          Bob pelan supaya terasa "karakternya yang bergerak". */}
       <div
         style={{
           position: "absolute",
           left: 0,
           right: SAFE.right,
-          bottom: 575,
+          bottom: 565,
           display: "flex",
           justifyContent: "center",
           opacity: illusIn,
-          translate: `0px ${(1 - illusIn) * 30}px`,
+          translate: `0px ${(1 - illusIn) * 30 + Math.sin(frame / fps * (Math.PI * 2 / 3.2)) * 8}px`,
         }}
       >
-        <Illus src="illustrations/stressed-boy.png" width={520} />
+        <Illus src="sprites/stressed-boy.png" width={330} />
       </div>
 
       <div style={{ position: "absolute", left: 0, right: 0, top: SAFE_BOTTOM_Y - 118, display: "flex", justifyContent: "center" }}>

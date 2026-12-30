@@ -5,7 +5,18 @@ Struktur: `src/brands/elevatecampus/` (theme, characters, icons, layout, templat
 
 ## Composition
 
-- ID: `ElevateCampus-Template`
+### ElevateCampus-NadiaLamaran (storyboard Nadia, 34 detik)
+
+- ID: `ElevateCampus-NadiaLamaran` — file `src/brands/elevatecampus/nadia.tsx`
+- 1080×1920, 30fps, **34 detik** persis storyboard (6 scene: 0–5, 5–10, 10–13, 13–19, 19–27, 27–34s)
+- Karakter = **sprite hasil isolasi** dari ilustrasi user (`public/sprites/`), BUKAN gambar utuh:
+  `nadia-sad.png`, `nadia-smile.png`, `stressed-boy.png`, `avatar-andi.png`, `avatar-sinta.png`, `avatar-raka.png`
+  (dibuat sekali pakai `scripts/isolate-sprites.py` — polygon mask + feather)
+- VO: `public/vo/nadia-34s.mp3` (script `scripts/nadia-vo.py`) — file TERPISAH,
+  tidak menimpa `vo-full.mp3` template 87s
+- Render: `gh workflow run render.yml --ref main -f composition=ElevateCampus-NadiaLamaran -f output=out/nadia-lamaran.mp4`
+
+### ElevateCampus-Template (template 87 detik)
 - Folder: `elevateCAMPUS/ElevateCampus-Template` di Studio
 - Ukuran: 1080×1920 (9:16), 30fps
 - Durasi: otomatis — hook 5s + aspek (9s × jumlah aspek) + catatan 6s (opsional) + penutup 6s.
@@ -81,14 +92,18 @@ Ganti naskahnya:
 
 Ganti suara: ubah `VOICE` di script (contoh lain: `id-ID-ArdiNeural` — laki-laki).
 
-## Ilustrasi referensi (dari file user)
+## Sprite karakter (isolasi dari ilustrasi user)
 
-Di `public/illustrations/`:
+Prinsipnya: **gambar utuh TIDAK pernah di-insert**. Yang dipakai adalah
+karakter yang di-isolate (background & prop lain dibuang pakai polygon mask),
+lalu sprite-nya yang dianimasikan.
 
-| File | Dipakai di |
-|---|---|
-| `hero-trio.jpg` | Hook (menggantikan podium SVG setelah 2 dtk) |
-| `stressed-boy.png` | Scene catatan (transparan, di atas background cream) |
-| `thinking-girl.png`, `desk-girl.png`, `thinking-boy.png` | Tersedia untuk scene berikutnya — belum dipasang di template default |
+- Sumber: `public/illustrations/` (5 gambar yang dikirim user)
+- Hasil isolate: `public/sprites/` — `nadia-sad.png`, `nadia-smile.png`,
+  `stressed-boy.png`, `avatar-andi.png`, `avatar-sinta.png`, `avatar-raka.png`
+  (avatar = wajah lingkaran untuk kartu notifikasi)
+- Script: `scripts/isolate-sprites.py` (`/tmp/tts-venv/bin/python scripts/isolate-sprites.py`)
+- Catatan nama file sumber tertukar isinya: `desk-girl.png` isinya cowok berdiri,
+  `thinking-boy.png` isinya cewek senyum di meja. Yang menentukan isi gambarnya.
 
-Karakter SVG tetap dipakai di scene aspek (pose per reveal).
+Karakter SVG tetap dipakai di scene aspek template 87s (pose per reveal).
