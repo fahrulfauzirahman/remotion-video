@@ -212,7 +212,7 @@ const AnimatedTitle: React.FC<{
 const HookScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const podiumH = [96, 150, 212];
+  const podiumH = [118, 188, 258];
   const qT = interpolate(frame, [3.9 * fps, 4.5 * fps], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -269,23 +269,21 @@ const HookScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
                 translate: `0px ${(1 - Math.min(1, rise)) * 60}px`,
               }}
             >
-              <div style={{ position: "relative", height: 230, width: 190 }}>
-                <div style={{ position: "absolute", bottom: 6, left: "50%", translate: "-50% 0" }}>
-                  <Character
-                    skin={s.skin}
-                    hair={s.hair}
-                    shirt={s.shirt}
-                    pose={i === 1 ? "point" : "idle"}
-                    expression={i === 0 ? "thinking" : "happy"}
-                    width={168}
-                  />
-                </div>
+              <div style={{ position: "relative", width: 270, display: "flex", justifyContent: "center" }}>
+                <Character
+                  skin={s.skin}
+                  hair={s.hair}
+                  shirt={s.shirt}
+                  pose={i === 1 ? "point" : "idle"}
+                  expression={i === 0 ? "thinking" : "happy"}
+                  width={212}
+                />
                 {/* tanda tanya */}
                 <div
                   style={{
                     position: "absolute",
-                    right: 6,
-                    top: 0,
+                    right: 14,
+                    top: 8,
                     width: 52,
                     height: 52,
                     borderRadius: "50%",
@@ -441,7 +439,7 @@ const AspectScene: React.FC<{ props: TemplateProps; aspect: Aspect; index: numbe
                   shirt={s.shirt}
                   pose={active ? (aspect.slots[i].pose ?? (i === activeIdx ? "point" : "idle")) : "idle"}
                   expression={i === activeIdx ? "happy" : "neutral"}
-                  width={205}
+                  width={252}
                 />
               </div>
               <CharacterLabel
@@ -569,7 +567,7 @@ const NoteScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
       >
         {p.slots.map((s, i) => (
           <PopIn key={s.label} fromFrame={10 + i * 0.35 * fps}>
-            <Character skin={s.skin} hair={s.hair} shirt={s.shirt} pose="celebrate" width={170} />
+            <Character skin={s.skin} hair={s.hair} shirt={s.shirt} pose="celebrate" width={232} />
           </PopIn>
         ))}
       </div>
@@ -592,7 +590,7 @@ const OutroScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
       <div
         style={{
           position: "absolute",
-          top: 30,
+          top: 105,
           left: 0,
           right: 0,
           display: "flex",
@@ -600,7 +598,7 @@ const OutroScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
           opacity: 0.95,
         }}
       >
-        <CampusBuilding width={700} />
+        <CampusBuilding width={840} roof={C.dark800} />
       </div>
       <div
         style={{
@@ -612,7 +610,7 @@ const OutroScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
           flexDirection: "column",
           alignItems: "center",
           gap: 24,
-          paddingTop: 360,
+          paddingTop: 510,
         }}
       >
         <FadeSlide fromFrame={2}>
@@ -625,7 +623,7 @@ const OutroScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
       <div
         style={{
           position: "absolute",
-          top: 660,
+          top: 800,
           left: 0,
           right: 0,
           display: "flex",
@@ -677,7 +675,7 @@ const OutroScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
           <div
             style={{
               position: "absolute",
-              top: 840,
+              top: 985,
               left: "50%",
               translate: "-50% 0",
               display: "flex",
@@ -734,7 +732,7 @@ const OutroScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
       >
         {p.slots.map((s, i) => (
           <PopIn key={s.label} fromFrame={12 + i * 0.4 * fps}>
-            <Character skin={s.skin} hair={s.hair} shirt={s.shirt} gown gownAccent={s.accent} pose="celebrate" width={210} />
+            <Character skin={s.skin} hair={s.hair} shirt={s.shirt} gown gownAccent={s.accent} pose="celebrate" width={245} />
           </PopIn>
         ))}
       </div>
@@ -842,6 +840,7 @@ export const defaultElevateProps: TemplateProps = {
   aspects: [
     {
       title: "Fokus belajar",
+      highlight: "Fokus",
       source: "Aspek 1 dari 3 · Contoh",
       slots: [
         {
@@ -865,6 +864,7 @@ export const defaultElevateProps: TemplateProps = {
     },
     {
       title: "Cara berpikir utama",
+      highlight: "berpikir",
       source: "Aspek 2 dari 3 · Contoh",
       slots: [
         {

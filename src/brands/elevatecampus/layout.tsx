@@ -194,14 +194,14 @@ export const SceneTitle: React.FC<{
 );
 
 /** Gedung kampus flat di latar — dipakai scene hook & penutup. */
-export const CampusBuilding: React.FC<{ width?: number }> = ({ width = 760 }) => (
+export const CampusBuilding: React.FC<{ width?: number; roof?: string }> = ({ width = 760, roof = C.red600 }) => (
   <svg viewBox="0 0 760 320" width={width} height={(width * 320) / 760}>
     {/* atap segitiga */}
-    <polygon points="380,18 500,92 260,92" fill={C.red600} />
-    <rect x={300} y={88} width={160} height={26} rx={4} fill={C.red700} />
+    <polygon points="380,18 500,92 260,92" fill={roof} />
+    <rect x={300} y={88} width={160} height={26} rx={4} fill={roof} />
     {/* badan */}
     <rect x={170} y={114} width={420} height={190} rx={8} fill={C.cream50} opacity={0.96} />
-    <rect x={156} y={104} width={448} height={18} rx={6} fill={C.red600} />
+    <rect x={156} y={104} width={448} height={18} rx={6} fill={roof} />
     {/* jendela */}
     {[0, 1, 2, 3, 4, 5, 6].map((i) => (
       <rect
@@ -211,7 +211,7 @@ export const CampusBuilding: React.FC<{ width?: number }> = ({ width = 760 }) =>
         width={34}
         height={64}
         rx={5}
-        fill={C.cream500}
+        fill={C.cream600}
       />
     ))}
     {[0, 1, 2, 3, 4, 5, 6].map((i) => (
@@ -222,7 +222,7 @@ export const CampusBuilding: React.FC<{ width?: number }> = ({ width = 760 }) =>
         width={34}
         height={52}
         rx={5}
-        fill={C.cream500}
+        fill={C.cream600}
       />
     ))}
     {/* pohon */}
@@ -353,26 +353,34 @@ export const InfoCard: React.FC<{
 
 /** Rak buku flat di latar scene aspek — mengisi ruang tengah seperti referensi. */
 export const BookshelfBackdrop: React.FC = () => {
-  const bookTones = [C.red300, C.gold300, C.cream600, C.red400, C.gold400, C.cream400, C.dark300];
+  const bookTones = [C.red300, C.gold300, C.cream600, C.red400, C.gold400, C.cream500, C.dark300];
   const shelf = (seed: number) => (
-    <div style={{ display: "flex", flexDirection: "column", gap: 26 }}>
-      {[0, 1, 2].map((row) => (
+    <div
+      style={{
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        padding: "10px 0",
+      }}
+    >
+      {[0, 1, 2, 3, 4].map((row) => (
         <div key={row}>
-          <div style={{ display: "flex", alignItems: "flex-end", gap: 7, height: 92, padding: "0 10px" }}>
-            {Array.from({ length: 7 }).map((_, i) => (
+          <div style={{ display: "flex", alignItems: "flex-end", gap: 8, height: 168, padding: "0 12px" }}>
+            {Array.from({ length: 6 }).map((_, i) => (
               <div
                 key={i}
                 style={{
-                  width: 26 + ((seed + row * 3 + i * 5) % 3) * 6,
-                  height: 62 + ((seed + i * 7 + row * 11) % 4) * 8,
+                  width: 30 + ((seed + row * 3 + i * 5) % 3) * 7,
+                  height: 118 + ((seed + i * 7 + row * 11) % 4) * 16,
                   backgroundColor: bookTones[(seed + row * 7 + i * 3) % bookTones.length],
-                  borderRadius: "4px 4px 0 0",
-                  opacity: 0.85,
+                  borderRadius: "5px 5px 0 0",
+                  opacity: 0.9,
                 }}
               />
             ))}
           </div>
-          <div style={{ height: 8, backgroundColor: C.cream600, borderRadius: 4, opacity: 0.7 }} />
+          <div style={{ height: 10, backgroundColor: C.cream600, borderRadius: 5, opacity: 0.8 }} />
         </div>
       ))}
     </div>
@@ -381,18 +389,17 @@ export const BookshelfBackdrop: React.FC = () => {
     <div
       style={{
         position: "absolute",
-        top: 400,
-        bottom: 230,
-        left: 0,
-        right: 0,
+        top: 380,
+        bottom: 180,
+        left: -30,
+        right: -30,
         display: "flex",
         justifyContent: "space-between",
-        padding: "40px 28px 0",
-        opacity: 0.55,
+        opacity: 0.8,
       }}
     >
-      {shelf(1)}
-      {shelf(4)}
+      <div style={{ width: 330 }}>{shelf(1)}</div>
+      <div style={{ width: 330 }}>{shelf(4)}</div>
     </div>
   );
-};
+}

@@ -88,10 +88,10 @@ const Arm: React.FC<ArmProps> = ({
   const rot = 12 * mirror + (rotate - 12 * mirror) * raise;
   return (
     <g
-      transform={`translate(${side === "left" ? 118 : 202} 232) rotate(${rot})`}
+      transform={`translate(${side === "left" ? 110 : 210} 232) rotate(${rot})`}
     >
       {/* lengan baju */}
-      <rect x={-11} y={0} width={22} height={52} rx={11} fill={shirt} />
+      <rect x={-12} y={0} width={24} height={56} rx={12} fill={shirt} />
       {/* tangan */}
       <circle cx={0} cy={62} r={11} fill={skin} stroke={skinDarken(skin)} strokeWidth={1.4} />
       <circle cx={0} cy={62} r={11} fill="url(#ecSkin)" />
@@ -165,9 +165,9 @@ export const Character: React.FC<CharacterProps> = ({
 
   return (
     <svg
-      viewBox="0 0 320 380"
+      viewBox="64 18 192 352"
       width={width}
-      height={(width * 380) / 320}
+      height={(width * 352) / 192}
       style={{ display: "block", overflow: "visible", ...style }}
       role="img"
       aria-label="Karakter mahasiswa elevateCAMPUS"
@@ -179,40 +179,16 @@ export const Character: React.FC<CharacterProps> = ({
         {/* ===== kaki & sepatu ===== */}
         {!gown ? (
           <>
-            <rect x={128} y={300} width={20} height={44} rx={7} fill={bottom} />
-            <rect x={172} y={300} width={20} height={44} rx={7} fill={bottom} />
+            <rect x={124} y={300} width={26} height={44} rx={8} fill={bottom} />
+            <rect x={170} y={300} width={26} height={44} rx={8} fill={bottom} />
           </>
         ) : (
           <>
             <rect x={126} y={312} width={68} height={34} rx={6} fill={C.dark800} />
           </>
         )}
-        <ellipse cx={136} cy={350} rx={17} ry={8} fill={C.dark900} />
-        <ellipse cx={184} cy={350} rx={17} ry={8} fill={C.dark900} />
-
-        {/* ===== lengan (di belakang torso saat celebrate sebagian) ===== */}
-        <g transform={pose === "celebrate" ? `rotate(${armWave} 160 232)` : undefined}>
-          <Arm
-            side="left"
-            pose={pose}
-            shirt={shirtCol}
-            skin={skinFill}
-            celebrating={celebrating && pose === "celebrate"}
-            celebrateT={celebrateT}
-            pointT={pointT}
-            thinkingT={thinkingT}
-          />
-          <Arm
-            side="right"
-            pose={pose}
-            shirt={shirtCol}
-            skin={skinFill}
-            celebrating={celebrating && pose === "celebrate"}
-            celebrateT={Math.min(1, celebrateT * 1.08)}
-            pointT={pointT}
-            thinkingT={thinkingT}
-          />
-        </g>
+        <ellipse cx={137} cy={350} rx={20} ry={9} fill={C.dark900} />
+        <ellipse cx={183} cy={350} rx={20} ry={9} fill={C.dark900} />
 
         {/* ===== torso ===== */}
         {gown ? (
@@ -252,6 +228,30 @@ export const Character: React.FC<CharacterProps> = ({
             ) : null}
           </>
         )}
+
+        {/* ===== lengan (di DEPAN torso agar lengan terlihat) ===== */}
+        <g transform={pose === "celebrate" ? `rotate(${armWave} 160 232)` : undefined}>
+          <Arm
+            side="left"
+            pose={pose}
+            shirt={shirtCol}
+            skin={skinFill}
+            celebrating={celebrating && pose === "celebrate"}
+            celebrateT={celebrateT}
+            pointT={pointT}
+            thinkingT={thinkingT}
+          />
+          <Arm
+            side="right"
+            pose={pose}
+            shirt={shirtCol}
+            skin={skinFill}
+            celebrating={celebrating && pose === "celebrate"}
+            celebrateT={Math.min(1, celebrateT * 1.08)}
+            pointT={pointT}
+            thinkingT={thinkingT}
+          />
+        </g>
 
         {/* ===== kepala ===== */}
         {hijab ? (
