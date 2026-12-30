@@ -486,8 +486,8 @@ const NewFlatCampusScene: React.FC<NewFlatCampusProps> = (props) => {
         <MiniStudent shirt="#FFD93D" pants="#8A5A33" skin="#C68642" hair="#21150F" hijab />
       </div>
 
-      {/* chip melayang — di atas kepala karakter (karakter mulai ~y1020) */}
-      <div style={{ position: "absolute", left: 150, top: 980, display: "flex", gap: 16 }}>
+      {/* chip melayang — di atas kepala karakter (rambut mulai ~y1010) */}
+      <div style={{ position: "absolute", left: 150, top: 905, display: "flex", gap: 16 }}>
         <Chip label="Kampus" at={2.2 * fps} tone="#12324F" />
         <Chip label="Teman" at={2.7 * fps} tone="#3E9B4F" />
         <Chip label="Masa depan" at={3.2 * fps} tone="#FF6B6B" />
