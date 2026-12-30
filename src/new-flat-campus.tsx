@@ -104,10 +104,14 @@ const CampusStudent: React.FC<{
   // per pose (pusat karakter sheet: hold 200, wave 580.5, step 902.5 ->
   // semua dipetakan ke tengah viewBox 464.5). Tinggi & tumpuan kaki (y=795)
   // sama -> tidak ada lonjakan posisi antar-pose.
+  // Asal-x per pose DIHITUNG dari bbox kaki asli (bukan perkiraan pusat sheet):
+  // kaki hold x 113.4..316.4 (tengah 214.9), kaki wave x 465.4..668.4 (tengah 566.9),
+  // kaki step x 809.2..1010.3 (tengah 909.75) -> semua dipetakan ke tengah 464.5.
+  // (Dulu dipakai pusat sheet 200/580.5/902.5 -> kaki wave meleset ~41px.)
   const poseBox: Record<PoseName, { x: number; y: number; w: number; h: number }> = {
-    hold: { x: -264.5, y: 176, w: 929, h: 619 },
+    hold: { x: -235.6, y: 176, w: 929, h: 619 },
     wave: { x: 116, y: 176, w: 929, h: 619 },
-    step: { x: 438, y: 176, w: 929, h: 619 },
+    step: { x: 445.25, y: 176, w: 929, h: 619 },
   };
   const vb = poseBox[pose];
 
