@@ -99,13 +99,10 @@ const CampusStudent: React.FC<{
   const P = POSES[pose];
   const g = (name: string): RigNode => P.groups?.[name] ?? { paths: [] };
 
-  // bbox pose asli (dari sheet) -> crop viewBox per pose supaya karakter tidak gepeng
-  const poseBox: Record<PoseName, { x: number; y: number; w: number; h: number }> = {
-    hold: { x: 83, y: 178, w: 234, h: 617 },
-    wave: { x: 439, y: 176, w: 283, h: 619 },
-    step: { x: 793, y: 179, w: 219, h: 614 },
-  };
-  const vb = poseBox[pose];
+  // viewBox DISAMAKAN untuk semua pose (lebar digabung 83..1012, tinggi 176..795)
+  // supaya ukuran karakter tidak berubah saat pose berganti. Tumpuan kaki
+  // (bawah viewBox, y=795) juga sama -> tidak ada lonjakan posisi.
+  const vb = { x: 83, y: 176, w: 929, h: 619 };
 
   // pivot pangkal paha per pose: tengah-atas bbox paha (koordinat asli pose itu)
   const hips: Record<PoseName, { f: { x: number; y: number }; b: { x: number; y: number } }> = {
@@ -178,11 +175,15 @@ const CampusStudent: React.FC<{
         <DrawPaths paths={g("neck").paths} />
         <DrawPaths paths={g("torso").paths} />
         <RigGroup node={g("torso").groups?.["shoulder_straps"] ?? { paths: [] }} />
-        {/* lengan lambaian (pose wave: dirotasi di siku) */}
+        {/* lengan lambaian: lengan ATAS tetap di bahu, hanya FOREARM yang
+            digoyang di siku (pivot dari bbox elbow_left pose wave) */}
         {pose === "wave" ? (
-          <g transform={rot(elbowWave.x, elbowWave.y, waveRot)}>
-            <RigGroup node={g("arm_back_upper")} />
-          </g>
+          <>
+            <DrawPaths paths={g("arm_back_upper").paths} />
+            <g transform={rot(elbowWave.x, elbowWave.y, waveRot)}>
+              <RigGroup node={g("arm_back_upper").groups?.["arm_back_forearm"] ?? { paths: [] }} />
+            </g>
+          </>
         ) : (
           <RigGroup node={g("arm_back_upper")} />
         )}
@@ -434,15 +435,17 @@ const NewFlatCampusScene: React.FC<NewFlatCampusProps> = (props) => {
       <Tree x={1000} y={950} s={0.8} tone="#55B96A" delay={2.3 * fps} />
 
       {/* karakter utama: SVG kit user (Rig mahasiswa elevateCAMPUS)
-          viewBox pose ~234x617 (rasio 1:2.64) -> box 360x950. Berdiri diam,
-          hanya badan atas yang dimainkan (lambaian, anggukan, ekspresi). */}
+          viewBox bersama semua pose 929x619 (1.5:1) -> box 1350x900 supaya
+          skala tidak berubah antar-pose. Karakternya sendiri menempati
+          x 435..722 di frame itu, jadi offset kiri menggesernya ke tengah.
+          Berdiri diam, hanya badan atas yang dimainkan. */}
       <div
         style={{
           position: "absolute",
-          left: 330,
+          left: -285,
           bottom: 142,
-          width: 360,
-          height: 950,
+          width: 1350,
+          height: 900,
           scale: `${0.94 + 0.06 * seg(frame, 0.8 * fps, 1.6 * fps)}`,
           transformOrigin: "50% 100%",
         }}
