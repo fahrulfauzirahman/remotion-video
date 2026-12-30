@@ -22,7 +22,7 @@ import {
  * caption + CTA muncul. 10 detik @30fps, 1080x1920.
  */
 
-import { POSES, EXPRESSIONS, type RigNode, type SvgPath } from "./rig-data";
+import { POSES, POSE_FACES, EXPRESSIONS, type RigNode, type SvgPath } from "./rig-data";
 
 export type NewFlatCampusProps = {
   titleTop: string;
@@ -100,7 +100,7 @@ const CampusStudent: React.FC<{
   const P = POSES[pose];
   const g = (name: string): RigNode => P.groups?.[name] ?? { paths: [] };
 
-  // bbox pose asli (dari sheet, endpoint path) -> crop viewBox per pose
+  // bbox pose asli (dari sheet) -> crop viewBox per pose supaya karakter tidak gepeng
   const poseBox: Record<PoseName, { x: number; y: number; w: number; h: number }> = {
     hold: { x: 83, y: 178, w: 234, h: 617 },
     wave: { x: 439, y: 176, w: 283, h: 619 },
@@ -108,40 +108,50 @@ const CampusStudent: React.FC<{
   };
   const vb = poseBox[pose];
 
-  // pivot pangkal paha = tengah atas bbox paha (pose hold, koordinat asli)
-  const hipF = { x: 237, y: 556 };
-  const hipB = { x: 181, y: 550 };
-  const stepA = step * 20 * walkAmp;
-  const stepB = -step * 20 * walkAmp;
+  // pivot pangkal paha per pose: tengah-atas bbox paha (koordinat asli pose itu)
+  const hips: Record<PoseName, { f: { x: number; y: number }; b: { x: number; y: number } }> = {
+    hold: { f: { x: 237, y: 556 }, b: { x: 181, y: 550 } },
+    wave: { f: { x: 589, y: 556 }, b: { x: 533, y: 550 } },
+    step: { f: { x: 946.7, y: 549.7 }, b: { x: 875.8, y: 544.2 } },
+  };
+  const hip = hips[pose];
+  const stepA = step * 16 * walkAmp;
+  const stepB = -step * 16 * walkAmp;
 
   // tangan lambaian: pivot siku pose wave (koordinat asli)
   const waveRot = Math.sin(phase * 2) * 14 * waveAmp;
   const elbowWave = { x: 631.5, y: 455.8 };
 
-  // kepala: pivot leher (pose hold)
+  // kepala: pivot leher bawah head_skin per pose
   const headTilt = Math.sin(phase) * 1.2 * walkAmp + nod;
-  const neckP = { x: 197.4, y: 346.1 };
+  const neckP: Record<PoseName, { x: number; y: number }> = {
+    hold: { x: 209.4, y: 346.1 },
+    wave: { x: 555, y: 344.6 },
+    step: { x: 917.2, y: 347.6 },
+  };
   const bob = -Math.abs(Math.sin(phase)) * 6 * walkAmp;
 
-  // ekspresi: path contoh (150x180 di y≈878) dipetakan ke bbox wajah pose
-  const faceBox: Record<PoseName, { x: number; y: number; w: number; h: number }> = {
-    hold: { x: 171.4, y: 283.1, w: 70, h: 52 },
-    wave: { x: 519, y: 280.9, w: 69, h: 74.9 },
-    step: { x: 878.1, y: 284.6, w: 70.4, h: 43.1 },
+  // ekspresi: fitur contoh diterjemahkan (tanpa skala) menyelaraskan pusat alis
+  const BROW_C: Record<ExprName, { x: number; y: number }> = {
+    smile: { x: 231.4, y: 985.1 },
+    neutral: { x: 363.4, y: 985.1 },
+    blink: { x: 495.4, y: 985.1 },
+    laugh: { x: 627.4, y: 985.1 },
+    surprised: { x: 759.5, y: 981 },
+    thinking: { x: 891, y: 985 },
   };
-  const exprBox: Record<ExprName, { x: number; y: number; w: number; h: number }> = {
-    smile: { x: 164.4, y: 878.1, w: 150, h: 180.3 },
-    blink: { x: 428.4, y: 878.1, w: 150, h: 180.3 },
-    neutral: { x: 296.4, y: 878.1, w: 150, h: 180.3 },
-    laugh: { x: 560.4, y: 878.1, w: 150, h: 186.3 },
-    surprised: { x: 692.4, y: 878.1, w: 150, h: 180.3 },
-    thinking: { x: 824.4, y: 878.1, w: 150, h: 180.3 },
+  const BROW_P: Record<PoseName, { x: number; y: number }> = {
+    hold: { x: 206.4, y: 288.1 },
+    wave: { x: 553.5, y: 288.3 },
+    step: { x: 913.3, y: 289.2 },
   };
-  const fb = faceBox[pose];
-  const eb = exprBox[expression];
-  const sx = fb.w / eb.w;
-  const sy = fb.h / eb.h;
-  const exprTransform = `translate(${fb.x - eb.x * sx} ${fb.y - eb.y * sy}) scale(${sx} ${sy})`;
+  const bc = BROW_C[expression];
+  const bp = BROW_P[pose];
+  const exprTransform = `translate(${bp.x - bc.x} ${bp.y - bc.y})`;
+
+  // wajah native pose dipakai saat ekspresi sudah sama dengan bawaan pose itu
+  const nativeExpr: Record<PoseName, ExprName> = { hold: "smile", wave: "laugh", step: "neutral" };
+  const useNative = expression === nativeExpr[pose];
 
   return (
     <svg
@@ -151,7 +161,7 @@ const CampusStudent: React.FC<{
       style={{ display: "block", overflow: "visible" }}
     >
       {/* kaki belakang */}
-      <g transform={rot(hipB.x, hipB.y, stepB)}>
+      <g transform={rot(hip.b.x, hip.b.y, stepB)}>
         <RigGroup node={g("leg_back")} />
       </g>
       {/* ransel */}
@@ -159,7 +169,7 @@ const CampusStudent: React.FC<{
         <RigGroup node={g("backpack")} />
       </g>
       {/* kaki depan */}
-      <g transform={rot(hipF.x, hipF.y, stepA)}>
+      <g transform={rot(hip.f.x, hip.f.y, stepA)}>
         <RigGroup node={g("leg_front")} />
       </g>
       {/* badan + tangan pemegang buku */}
@@ -178,13 +188,17 @@ const CampusStudent: React.FC<{
         <DrawPaths paths={g("books").groups?.["book_gold"]?.paths} />
         <DrawPaths paths={g("books").groups?.["book_red"]?.paths} />
         <RigGroup node={g("arm_front_upper")} />
-        {/* kepala + wajah (ekspresi kit dipetakan ke bbox wajah pose) */}
-        <g transform={rot(neckP.x, neckP.y, headTilt)}>
+        {/* kepala + wajah */}
+        <g transform={rot(neckP[pose].x, neckP[pose].y, headTilt)}>
           <DrawPaths paths={g("head").groups?.["head_skin"]?.paths} />
           <DrawPaths paths={g("head").groups?.["hair"]?.paths} />
-          <g transform={exprTransform}>
-            <DrawPaths paths={EXPRESSIONS[expression]} />
-          </g>
+          {useNative ? (
+            <DrawPaths paths={POSE_FACES[pose]} />
+          ) : (
+            <g transform={exprTransform}>
+              <DrawPaths paths={EXPRESSIONS[expression]} />
+            </g>
+          )}
         </g>
       </g>
     </svg>
@@ -472,8 +486,8 @@ const NewFlatCampusScene: React.FC<NewFlatCampusProps> = (props) => {
         <MiniStudent shirt="#FFD93D" pants="#8A5A33" skin="#C68642" hair="#21150F" hijab />
       </div>
 
-      {/* chip melayang — digeser turun supaya tidak bertabrakan dengan kepala */}
-      <div style={{ position: "absolute", left: 150, top: 1130, display: "flex", gap: 16 }}>
+      {/* chip melayang — di atas kepala karakter (karakter mulai ~y1020) */}
+      <div style={{ position: "absolute", left: 150, top: 980, display: "flex", gap: 16 }}>
         <Chip label="Kampus" at={2.2 * fps} tone="#12324F" />
         <Chip label="Teman" at={2.7 * fps} tone="#3E9B4F" />
         <Chip label="Masa depan" at={3.2 * fps} tone="#FF6B6B" />

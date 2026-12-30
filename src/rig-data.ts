@@ -1,11 +1,4 @@
-export type SvgPath = {
-  d: string;
-  fill?: string;
-  stroke?: string;
-  strokeWidth?: number;
-  strokeLinecap?: "round" | "square" | "butt" | "inherit";
-  strokeLinejoin?: "round" | "bevel" | "miter" | "inherit";
-};
+export type SvgPath = { d: string; fill?: string; stroke?: string; strokeWidth?: number; strokeLinecap?: "round" | "square" | "butt" | "inherit"; strokeLinejoin?: "round" | "bevel" | "miter" | "inherit" };
 export type RigNode = { paths?: SvgPath[]; groups?: Record<string, RigNode> };
 
 export const POSES: Record<"hold" | "wave" | "step", RigNode> = {
@@ -574,6 +567,32 @@ export const POSES: Record<"hold" | "wave" | "step", RigNode> = {
   },
 };
 
+/** Fitur wajah asli per pose (dari grup face pose itu sendiri). */
+export const POSE_FACES = {
+  hold: [
+    {d:"M171.375 293.062q7-5 15-2m25 0q8-3 15 2",stroke:"#5C4037",strokeWidth:3.3,strokeLinecap:"round"},
+    {d:"M179.377 304.762c1.601 0 2.9-1.656 2.9-3.7 0-2.043-1.299-3.7-2.9-3.7-1.602 0-2.9 1.657-2.9 3.7s1.298 3.7 2.9 3.7m40 0c1.601 0 2.9-1.656 2.9-3.7 0-2.043-1.299-3.7-2.9-3.7-1.602 0-2.9 1.657-2.9 3.7s1.298 3.7 2.9 3.7",fill:"#21130F"},
+    {d:"m199.375 304.062-2 10q2 3 6 1",stroke:"#AF714F",strokeWidth:2.2,strokeLinecap:"round"},
+    {d:"M189.375 327.062q10 8 21-1",stroke:"#79492F",strokeWidth:2.6,strokeLinecap:"round"},
+  ],
+  wave: [
+    {d:"M518.952 295.668q6.537-5.591 14.769-3.3m24.905-2.179q7.707-3.686 15.117.685",stroke:"#5C4037",strokeWidth:3.3,strokeLinecap:"round"},
+    {d:"M521.438 305.426q5.28-8.493 12.951-1.133m26.897-2.353q5.28-8.493 12.951-1.133",stroke:"#21130F",strokeWidth:2.8,strokeLinecap:"round",strokeLinejoin:"round"},
+    {d:"m547.805 304.186-1.121 10.136q2.254 2.814 6.064.473",stroke:"#AF714F",strokeWidth:2.2,strokeLinecap:"round"},
+    {d:"M536.044 323.221q14.295 2.764 26.81-3.35-.684 15.117-11.556 17.072-10.958.958-15.254-13.722",fill:"#4D2119"},
+    {d:"M539.118 323.955q12.216 1.943 21.83-2.913l-1.557 5.155a41 41 0 0 1-17.932 1.569z",fill:"#FFFBF2"},
+    {d:"M545.059 334.478q6.537-5.591 12.863-2.13-4.458 6.413-12.863 2.13",fill:"#D95F5F"},
+  ],
+  step: [
+    {d:"M878.129 291.688q7.252-4.627 15.085-1.212m24.965 1.308q8.146-2.577 14.875 2.782",stroke:"#5C4037",strokeWidth:3.3,strokeLinecap:"round"},
+    {d:"M885.509 303.791c1.599.083 2.982-1.503 3.089-3.544.107-2.04-1.103-3.762-2.702-3.846s-2.983 1.502-3.09 3.543 1.103 3.763 2.703 3.847m39.945 2.093c1.599.084 2.983-1.502 3.09-3.543s-1.104-3.763-2.703-3.847-2.982 1.503-3.089 3.543 1.102 3.763 2.702 3.847",fill:"#21130F"},
+    {d:"m905.517 304.138-2.521 9.882q1.84 3.1 5.94 1.313",stroke:"#AF714F",strokeWidth:2.2,strokeLinecap:"round"},
+    {d:"M896.897 327.657q7.095-1.631 14.979.785",stroke:"#79492F",strokeWidth:2.6,strokeLinecap:"round",strokeLinejoin:"round"},
+  ],
+} as const satisfies Record<"hold" | "wave" | "step", SvgPath[]>;
+
+/** Enam ekspresi contoh: hanya fitur wajah (3 path pertama = duplikat skin/hair dibuang).
+ * Path masih di koordinat frame contohnya; render harus menerjemahkannya ke wajah pose aktif. */
 export const EXPRESSIONS: Record<"smile" | "neutral" | "blink" | "laugh" | "surprised" | "thinking", SvgPath[]> = {
   smile: [
     {d:"M196.375 990.062q7-5 15-2m25 0q8-3 15 2",stroke:"#5C4037",strokeWidth:3.3,strokeLinecap:"round"},
