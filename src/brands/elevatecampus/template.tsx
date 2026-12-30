@@ -184,7 +184,9 @@ const AnimatedTitle: React.FC<{
         }}
       >
         {segments.map((s, i) =>
-          s.highlight ? (
+          s.highlight && dark ? (
+            <span key={i} style={{ color: C.gold400 }}>{s.text}</span>
+          ) : s.highlight ? (
             <span key={i} style={{ position: "relative", padding: "0 4px" }}>
               <span
                 style={{
@@ -251,7 +253,7 @@ const HookScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
           position: "absolute",
           left: 0,
           right: 0,
-          bottom: 545,
+          bottom: 575,
           display: "flex",
           justifyContent: "center",
           alignItems: "flex-end",
@@ -383,12 +385,11 @@ const AspectScene: React.FC<{ props: TemplateProps; aspect: Aspect; index: numbe
         style={{
           position: "absolute",
           top: 475,
-          left: 0,
-          right: 0,
+          left: SAFE.left,
+          right: SAFE.right,
           display: "flex",
           justifyContent: "center",
-          gap: 16,
-          padding: "0 20px",
+          gap: 14,
         }}
       >
         {aspect.slots.map((slot, i) => {
@@ -414,13 +415,13 @@ const AspectScene: React.FC<{ props: TemplateProps; aspect: Aspect; index: numbe
       <div
         style={{
           position: "absolute",
-          left: 0,
-          right: 0,
-          bottom: 545,
+          bottom: 575,
+          left: SAFE.left,
+          right: SAFE.right,
           display: "flex",
           justifyContent: "center",
           alignItems: "flex-end",
-          gap: 16,
+          gap: 14,
         }}
       >
         {p.slots.map((s, i) => {
@@ -428,7 +429,7 @@ const AspectScene: React.FC<{ props: TemplateProps; aspect: Aspect; index: numbe
           const isNew = i === activeIdx;
           const pop = spring({ frame: frame - revealAt[i], fps, config: { damping: 13, stiffness: 180 } });
           return (
-            <div key={s.label} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 9, width: 285 }}>
+            <div key={s.label} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 9, width: 272 }}>
               <div
                 style={{
                   opacity: active ? 1 : 0.35,
@@ -442,13 +443,13 @@ const AspectScene: React.FC<{ props: TemplateProps; aspect: Aspect; index: numbe
                   shirt={s.shirt}
                   pose={active ? (aspect.slots[i].pose ?? (i === activeIdx ? "point" : "idle")) : "idle"}
                   expression={i === activeIdx ? "happy" : "neutral"}
-                  width={218}
+                  width={205}
                 />
               </div>
               <CharacterLabel
                 text={`${s.label} · ${s.name}`}
                 bg={active ? s.accent : C.dark300}
-                width={272}
+                width={260}
               />
             </div>
           );
@@ -562,7 +563,7 @@ const NoteScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
           position: "absolute",
           left: 0,
           right: 0,
-          bottom: 545,
+          bottom: 575,
           display: "flex",
           justifyContent: "center",
           gap: 24,
@@ -727,7 +728,7 @@ const OutroScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
           position: "absolute",
           left: 0,
           right: 0,
-          bottom: 545,
+          bottom: 575,
           display: "flex",
           justifyContent: "center",
           gap: 18,

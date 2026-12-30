@@ -281,7 +281,7 @@ export const CaptionBar: React.FC<{
         fontWeight: 700,
         lineHeight: 1.25,
         textAlign: "center",
-        maxWidth: 860,
+        maxWidth: 800,
         boxShadow: "0 12px 28px rgba(12,7,5,0.28)",
       }}
     >
@@ -331,7 +331,7 @@ export const InfoCard: React.FC<{
   active: boolean;
   children?: React.ReactNode;
   width?: number;
-}> = ({ title, accent = C.red500, active, children, width = 284 }) => (
+}> = ({ title, accent = C.red500, active, children, width = 272 }) => (
   <div
     style={{
       width,
@@ -387,15 +387,15 @@ export const BookshelfBackdrop: React.FC = () => {
         padding: "10px 0",
       }}
     >
-      {[0, 1, 2, 3, 4].map((row) => (
+      {[0, 1, 2].map((row) => (
         <div key={row}>
-          <div style={{ display: "flex", alignItems: "flex-end", gap: 8, height: 168, padding: "0 12px" }}>
+          <div style={{ display: "flex", alignItems: "flex-end", gap: 7, height: 104, padding: "0 10px" }}>
             {Array.from({ length: 6 }).map((_, i) => (
               <div
                 key={i}
                 style={{
                   width: 30 + ((seed + row * 3 + i * 5) % 3) * 7,
-                  height: 118 + ((seed + i * 7 + row * 11) % 4) * 16,
+                  height: 72 + ((seed + i * 7 + row * 11) % 4) * 10,
                   backgroundColor: bookTones[(seed + row * 7 + i * 3) % bookTones.length],
                   borderRadius: "5px 5px 0 0",
                   opacity: 0.9,
@@ -412,17 +412,17 @@ export const BookshelfBackdrop: React.FC = () => {
     <div
       style={{
         position: "absolute",
-        top: 620,
-        bottom: 560,
+        top: 650,
+        bottom: 770,
         left: -30,
         right: -30,
         display: "flex",
         justifyContent: "space-between",
-        opacity: 0.8,
+        opacity: 0.5,
       }}
     >
-      <div style={{ width: 330 }}>{shelf(1)}</div>
-      <div style={{ width: 330 }}>{shelf(4)}</div>
+      <div style={{ width: 275 }}>{shelf(1)}</div>
+      <div style={{ width: 275 }}>{shelf(4)}</div>
     </div>
   );
 }
