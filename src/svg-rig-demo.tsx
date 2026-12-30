@@ -189,7 +189,7 @@ const SvgRigDemoScene: React.FC<SvgRigDemoProps> = (props) => {
         style={{
           position: "absolute",
           left: "50%",
-          top: 590,
+          top: 805,
           width: 860,
           height: 860,
           translate: `calc(-50% + ${camX * 0.5}px) 0px`,
@@ -235,7 +235,7 @@ const SvgRigDemoScene: React.FC<SvgRigDemoProps> = (props) => {
         style={{
           position: "absolute",
           left: "50%",
-          bottom: 512,
+          bottom: 388,
           width: 560,
           height: 560,
           translate: `calc(-50% + 8px + ${charX + camX}px) 0px`,
@@ -254,7 +254,7 @@ const SvgRigDemoScene: React.FC<SvgRigDemoProps> = (props) => {
         style={{
           position: "absolute",
           left: "50%",
-          bottom: 486,
+          bottom: 350,
           width: 920,
           height: 920,
           translate: `calc(-50% + ${charX + camX}px) 0px`,
