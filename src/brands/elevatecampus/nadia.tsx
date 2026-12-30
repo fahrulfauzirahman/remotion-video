@@ -870,8 +870,8 @@ const Scene4: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          left: "50%",
-          top: 592 + 196,
+          left: 500,
+          top: 592 + 190,
           translate: "-50% -50%",
           width: 96,
           height: 96,
@@ -1143,8 +1143,8 @@ const Scene5: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          left: 20,
-          bottom: 470,
+          left: 16,
+          bottom: 438,
           opacity: fadeIn(frame, 0.5 * fps, fps, 0.6),
           translate: `0px ${bobY(frame, fps, 6)}px`,
           zIndex: 2,
