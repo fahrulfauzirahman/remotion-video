@@ -331,9 +331,9 @@ const GalauScene: React.FC = () => {
       {/* kartu pilihan jurusan (6-13s) — jauh dari wajah (wajah ~x430-650, y1010-1180) */}
       {frame >= 6 * fps && frame < 21 * fps && (
         <div style={{ position: "absolute", left: 56, top: 700, display: "flex", flexDirection: "column", gap: 18 }}>
-          <MajorCard label="Kedokteran?" at={6.2 * fps} tone="#FF6B6B" />
-          <MajorCard label="Teknik Informatika?" at={7.4 * fps} tone="#4EA8DE" />
-          <MajorCard label="Psikologi?" at={8.6 * fps} tone="#3E9B4F" />
+          <MajorCard label="Kedokteran?" popAt={6.2 * fps} tone="#FF6B6B" />
+          <MajorCard label="Teknik Informatika?" popAt={7.4 * fps} tone="#4EA8DE" />
+          <MajorCard label="Psikologi?" popAt={8.6 * fps} tone="#3E9B4F" />
         </div>
       )}
 
