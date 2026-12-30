@@ -180,11 +180,11 @@ const TALENT_KEYS: TalentKey[] = [
   { f: 264, s: 1.1, tx: -130, ty: -20 }, // tahan sampai "Terus kamu?"
   { f: 300, s: 1.24, tx: 0, ty: -45 }, // whip kembali ke tengah, tatap kamera
   { f: 345, s: 1.3, tx: 0, ty: -60 }, // twist: close-up intim (kartu reframing di atas)
-  { f: 504, s: 1.32, tx: -35, ty: -62 }, // follow: geser kiri, beri ruang panel arah
-  { f: 627, s: 1.36, tx: -55, ty: -70 }, // payoff: panel rute di kanan
-  { f: 783, s: 1.4, tx: -55, ty: -80 }, // payoff: slow push-in terus-menerus
-  { f: 840, s: 1.0, tx: 0, ty: 0 }, // CTA: pull-back ke lebar
-  { f: 900, s: 1.0, tx: 0, ty: 0 },
+  { f: 504, s: 1.32, tx: -85, ty: -62 }, // follow: geser kiri, beri ruang panel arah
+  { f: 627, s: 1.36, tx: -85, ty: -70 }, // payoff: panel rute di kanan
+  { f: 783, s: 1.4, tx: -85, ty: -80 }, // payoff: slow push-in terus-menerus
+  { f: 840, s: 0.92, tx: 0, ty: 0 }, // CTA: pull-back ke lebar (sedikit lebih kecil, beri ruang kartu+titik)
+  { f: 900, s: 0.92, tx: 0, ty: 0 },
 ];
 
 const talentAt = (frame: number): TalentKey => {
@@ -383,7 +383,7 @@ const ChoiceBar: React.FC<{ icon: string; label: string; sub: string; at: number
         backgroundColor: hot ? C.cream50 : "rgba(255,252,248,0.82)",
         border: hot ? `3px solid ${C.gold500}` : `3px solid ${C.cream500}`,
         borderRadius: 20,
-        padding: "13px 22px",
+        padding: "9px 20px",
         boxShadow: "0 14px 28px rgba(23,13,10,0.14)",
         opacity: Math.max(0.001, Math.min(1, pop)),
         scale: `${Math.max(0.001, Math.min(1.12, pop)) * pulse}`,
@@ -392,8 +392,8 @@ const ChoiceBar: React.FC<{ icon: string; label: string; sub: string; at: number
     >
       <div style={{ fontSize: 34, lineHeight: 1 }}>{icon}</div>
       <div style={{ flex: 1, textAlign: "left" }}>
-        <div style={{ fontSize: 29, fontWeight: 900, color: C.dark500, lineHeight: 1.15 }}>{label}</div>
-        <div style={{ fontSize: 21, fontWeight: 600, color: C.dark400 }}>{sub}</div>
+        <div style={{ fontSize: 26, fontWeight: 900, color: C.dark500, lineHeight: 1.15 }}>{label}</div>
+        <div style={{ fontSize: 19, fontWeight: 600, color: C.dark400 }}>{sub}</div>
       </div>
       <div
         style={{
@@ -684,7 +684,7 @@ const TakutScene: React.FC = () => {
             position: "absolute",
             left: 60,
             right: 140,
-            top: 452,
+            top: 298,
             zIndex: 20,
             display: "flex",
             justifyContent: "center",
@@ -753,7 +753,6 @@ const TakutScene: React.FC = () => {
           </div>
           <div
             style={{
-              height: 460,
               backgroundColor: C.cream300,
               borderRadius: "0 0 18px 18px",
               padding: 16,
@@ -824,7 +823,6 @@ const TakutScene: React.FC = () => {
           </div>
           <div
             style={{
-              height: 460,
               backgroundColor: C.cream50,
               border: `2px solid ${C.cream500}`,
               borderTop: "none",
@@ -862,7 +860,7 @@ const TakutScene: React.FC = () => {
             position: "absolute",
             left: 60,
             right: 180,
-            top: 700,
+            top: 448,
             display: "flex",
             flexDirection: "column",
             gap: 14,
@@ -880,7 +878,7 @@ const TakutScene: React.FC = () => {
           <ChoiceBar
             icon="👀"
             label="Ekspektasi orang lain"
-            sub="kataannya… harus gini, harus gitu"
+            sub="katanya… harus gini, harus gitu"
             at={28.75 * fps}
             idx={1}
             hot={false}
