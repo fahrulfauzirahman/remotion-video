@@ -186,22 +186,26 @@ const GalauSceneV3: React.FC = () => {
   // identik framing v2 yang sudah terverifikasi safe-zone-nya.
   const CAM_KEYS: [number, number, number, number][] = [
     [0, 1.0, 50, 50],
-    [138, 1.08, 30, 44], // beat 2: zoom ke kartu jurusan (kiri)
-    [246, 1.05, 50, 40], // beat 3: tengah, fokus karakter
-    [366, 1.12, 62, 52], // beat 4: zoom ke checklist (kanan)
+    [138, 1.05, 25, 34], // beat 2: pan kiri + zoom tipis ke kartu jurusan
+    [246, 1.02, 50, 44], // beat 3: balik tengah, fokus karakter
+    [366, 1.05, 64, 36], // beat 4: pan kanan ke checklist
     [507, 1.0, 50, 50], // beat 5: zoom-out penutup
   ];
-  let camScale = 1.0;
-  let camOx = 50;
-  let camOy = 50;
-  for (let i = 1; i < CAM_KEYS.length; i++) {
-    const [fTo, sTo, oxTo, oyTo] = CAM_KEYS[i];
-    const [, sFrom, oxFrom, oyFrom] = CAM_KEYS[i - 1];
-    const k = seg(frame, fTo - 0.8 * fps, fTo);
-    camScale = sFrom + (sTo - sFrom) * k;
-    camOx = oxFrom + (oxTo - oxFrom) * k;
-    camOy = oyFrom + (oyTo - oyFrom) * k;
-  }
+  const camAt = (fr: number): [number, number, number] => {
+    if (fr <= CAM_KEYS[0][0]) return [CAM_KEYS[0][1], CAM_KEYS[0][2], CAM_KEYS[0][3]];
+    for (let i = 1; i < CAM_KEYS.length; i++) {
+      const [fTo, sTo, oxTo, oyTo] = CAM_KEYS[i];
+      if (fr <= fTo) {
+        const [fFrom, sFrom, oxFrom, oyFrom] = CAM_KEYS[i - 1];
+        const k = seg(fr, fTo - 0.8 * fps, fTo);
+        void fFrom;
+        return [sFrom + (sTo - sFrom) * k, oxFrom + (oxTo - oxFrom) * k, oyFrom + (oyTo - oyFrom) * k];
+      }
+    }
+    const last = CAM_KEYS[CAM_KEYS.length - 1];
+    return [last[1], last[2], last[3]];
+  };
+  const [camScale, camOx, camOy] = camAt(frame);
 
   const ctaIn = seg(frame, 16.9 * fps, 17.4 * fps);
   const ctaPulse = 1 + 0.045 * Math.sin(t * Math.PI * 2 * 1.6) * seg(frame, 17.4 * fps, 18.2 * fps, false);
