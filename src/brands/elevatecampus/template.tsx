@@ -17,8 +17,11 @@ import {
   CharacterLabel,
   EyebrowPill,
   InfoCard,
+  SAFE,
+  SAFE_BOTTOM_Y,
   SceneBackground,
 } from "./layout";
+import { FONT } from "./font";
 import { C } from "./theme";
 
 /**
@@ -171,13 +174,13 @@ const AnimatedTitle: React.FC<{
     <FadeSlide fromFrame={fromFrame} distance={22}>
       <div
         style={{
-          fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
-          fontSize: 64,
+          fontFamily: FONT,
+          fontSize: 56,
           fontWeight: 900,
-          lineHeight: 1.14,
+          lineHeight: 1.12,
           color: dark ? C.cream100 : C.dark500,
           textAlign: "center",
-          maxWidth: 920,
+          maxWidth: 860,
         }}
       >
         {segments.map((s, i) =>
@@ -212,7 +215,7 @@ const AnimatedTitle: React.FC<{
 const HookScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const podiumH = [118, 188, 258];
+  const podiumH = [92, 140, 188];
   const qT = interpolate(frame, [3.9 * fps, 4.5 * fps], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -220,7 +223,7 @@ const HookScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
   return (
     <AbsoluteFill>
       <SceneBackground />
-      <div style={{ position: "absolute", top: 600, left: "50%", translate: "-50% 0" }}>
+      <div style={{ position: "absolute", top: 505, left: "50%", translate: "-50% 0" }}>
         <CampusBuilding width={860} />
       </div>
       <div
@@ -232,8 +235,8 @@ const HookScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          gap: 26,
-          paddingTop: 120,
+          gap: 16,
+          paddingTop: SAFE.top,
         }}
       >
         <FadeSlide fromFrame={4}>
@@ -248,11 +251,11 @@ const HookScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
           position: "absolute",
           left: 0,
           right: 0,
-          bottom: 300,
+          bottom: 545,
           display: "flex",
           justifyContent: "center",
           alignItems: "flex-end",
-          gap: 18,
+          gap: 14,
         }}
       >
         {p.slots.map((s, i) => {
@@ -269,14 +272,14 @@ const HookScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
                 translate: `0px ${(1 - Math.min(1, rise)) * 60}px`,
               }}
             >
-              <div style={{ position: "relative", width: 270, display: "flex", justifyContent: "center" }}>
+              <div style={{ position: "relative", width: 240, display: "flex", justifyContent: "center" }}>
                 <Character
                   skin={s.skin}
                   hair={s.hair}
                   shirt={s.shirt}
                   pose={i === 1 ? "point" : "idle"}
                   expression={i === 0 ? "thinking" : "happy"}
-                  width={212}
+                  width={185}
                 />
                 {/* tanda tanya */}
                 <div
@@ -284,8 +287,8 @@ const HookScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
                     position: "absolute",
                     right: 14,
                     top: 8,
-                    width: 52,
-                    height: 52,
+                    width: 46,
+                    height: 46,
                     borderRadius: "50%",
                     backgroundColor: "#fff",
                     border: `4px solid ${s.accent}`,
@@ -293,8 +296,8 @@ const HookScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    fontFamily: "system-ui, sans-serif",
-                    fontSize: 30,
+                    fontFamily: FONT,
+                    fontSize: 27,
                     fontWeight: 900,
                     opacity: qT,
                     scale: `${0.6 + 0.4 * qT}`,
@@ -305,16 +308,16 @@ const HookScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
               </div>
               <div
                 style={{
-                  width: 250,
+                  width: 235,
                   height: podiumH[i],
                   backgroundColor: s.accent,
                   borderRadius: "14px 14px 0 0",
                   display: "flex",
                   alignItems: "flex-start",
                   justifyContent: "center",
-                  paddingTop: 18,
-                  fontFamily: "system-ui, sans-serif",
-                  fontSize: 44,
+                  paddingTop: 12,
+                  fontFamily: FONT,
+                  fontSize: 38,
                   fontWeight: 900,
                   color: "#fff",
                   boxShadow: "0 18px 34px rgba(12,7,5,0.22)",
@@ -327,7 +330,7 @@ const HookScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
         })}
       </div>
 
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 96, display: "flex", justifyContent: "center" }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: SAFE_BOTTOM_Y - 118, display: "flex", justifyContent: "center" }}>
         <CaptionBar segments={p.hookCaption} fromFrame={6} />
       </div>
     </AbsoluteFill>
@@ -354,8 +357,8 @@ const AspectScene: React.FC<{ props: TemplateProps; aspect: Aspect; index: numbe
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          gap: 22,
-          paddingTop: 104,
+          gap: 14,
+          paddingTop: SAFE.top,
         }}
       >
         <FadeSlide fromFrame={2}>
@@ -379,13 +382,13 @@ const AspectScene: React.FC<{ props: TemplateProps; aspect: Aspect; index: numbe
       <div
         style={{
           position: "absolute",
-          top: 400,
+          top: 475,
           left: 0,
           right: 0,
           display: "flex",
           justifyContent: "center",
-          gap: 20,
-          padding: "0 40px",
+          gap: 16,
+          padding: "0 20px",
         }}
       >
         {aspect.slots.map((slot, i) => {
@@ -397,7 +400,7 @@ const AspectScene: React.FC<{ props: TemplateProps; aspect: Aspect; index: numbe
                 {active && slot.icon ? (
                   <div style={{ display: "flex", justifyContent: "center", marginTop: 14 }}>
                     <PopIn fromFrame={revealAt[i] + 0.25 * fps}>
-                      <Icon name={slot.icon} size={92} />
+                      <Icon name={slot.icon} size={72} />
                     </PopIn>
                   </div>
                 ) : null}
@@ -413,11 +416,11 @@ const AspectScene: React.FC<{ props: TemplateProps; aspect: Aspect; index: numbe
           position: "absolute",
           left: 0,
           right: 0,
-          bottom: 252,
+          bottom: 545,
           display: "flex",
           justifyContent: "center",
           alignItems: "flex-end",
-          gap: 26,
+          gap: 16,
         }}
       >
         {p.slots.map((s, i) => {
@@ -425,7 +428,7 @@ const AspectScene: React.FC<{ props: TemplateProps; aspect: Aspect; index: numbe
           const isNew = i === activeIdx;
           const pop = spring({ frame: frame - revealAt[i], fps, config: { damping: 13, stiffness: 180 } });
           return (
-            <div key={s.label} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, width: 300 }}>
+            <div key={s.label} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 9, width: 285 }}>
               <div
                 style={{
                   opacity: active ? 1 : 0.35,
@@ -439,20 +442,20 @@ const AspectScene: React.FC<{ props: TemplateProps; aspect: Aspect; index: numbe
                   shirt={s.shirt}
                   pose={active ? (aspect.slots[i].pose ?? (i === activeIdx ? "point" : "idle")) : "idle"}
                   expression={i === activeIdx ? "happy" : "neutral"}
-                  width={252}
+                  width={218}
                 />
               </div>
               <CharacterLabel
                 text={`${s.label} · ${s.name}`}
                 bg={active ? s.accent : C.dark300}
-                width={280}
+                width={272}
               />
             </div>
           );
         })}
       </div>
 
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 92, display: "flex", justifyContent: "center" }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: SAFE_BOTTOM_Y - 118, display: "flex", justifyContent: "center" }}>
         <CaptionBar segments={aspect.slots[activeIdx].caption} fromFrame={captionStart[activeIdx]} />
       </div>
     </AbsoluteFill>
@@ -474,8 +477,8 @@ const NoteScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          gap: 22,
-          paddingTop: 104,
+          gap: 14,
+          paddingTop: SAFE.top,
         }}
       >
         <FadeSlide fromFrame={2}>
@@ -488,24 +491,24 @@ const NoteScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
       <div
         style={{
           position: "absolute",
-          top: 430,
+          top: 500,
           left: 0,
-          right: 0,
+          right: SAFE.right,
           display: "flex",
           flexWrap: "wrap",
           justifyContent: "center",
-          gap: 22,
-          padding: "0 90px",
+          gap: 16,
+          padding: "0 40px",
         }}
       >
         {p.noteCards.map((c, i) => (
           <PopIn key={`${c.title}-${i}`} fromFrame={14 + i * 0.5 * fps}>
             <div
               style={{
-                width: 390,
+                width: 380,
                 backgroundColor: "#fff",
-                borderRadius: 20,
-                padding: "24px 20px",
+                borderRadius: 18,
+                padding: "18px 18px",
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
@@ -513,11 +516,11 @@ const NoteScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
                 boxShadow: "0 14px 30px rgba(12,7,5,0.14)",
               }}
             >
-              {c.icon ? <Icon name={c.icon} size={76} /> : null}
+              {c.icon ? <Icon name={c.icon} size={62} /> : null}
               <div
                 style={{
-                  fontFamily: "system-ui, sans-serif",
-                  fontSize: 27,
+                  fontFamily: FONT,
+                  fontSize: 25,
                   fontWeight: 800,
                   color: C.dark500,
                   textAlign: "center",
@@ -536,15 +539,15 @@ const NoteScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
         <div
           style={{
             position: "absolute",
-            top: 905,
+            top: 788,
             left: "50%",
             translate: "-50% 0",
             backgroundColor: p.slots[0].accent,
             color: "#fff",
             borderRadius: 999,
-            padding: "14px 34px",
-            fontFamily: "system-ui, sans-serif",
-            fontSize: 30,
+            padding: "11px 28px",
+            fontFamily: FONT,
+            fontSize: 26,
             fontWeight: 800,
             whiteSpace: "nowrap",
           }}
@@ -559,20 +562,20 @@ const NoteScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
           position: "absolute",
           left: 0,
           right: 0,
-          bottom: 268,
+          bottom: 545,
           display: "flex",
           justifyContent: "center",
-          gap: 34,
+          gap: 24,
         }}
       >
         {p.slots.map((s, i) => (
           <PopIn key={s.label} fromFrame={10 + i * 0.35 * fps}>
-            <Character skin={s.skin} hair={s.hair} shirt={s.shirt} pose="celebrate" width={232} />
+            <Character skin={s.skin} hair={s.hair} shirt={s.shirt} pose="celebrate" width={205} />
           </PopIn>
         ))}
       </div>
 
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 92, display: "flex", justifyContent: "center" }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: SAFE_BOTTOM_Y - 118, display: "flex", justifyContent: "center" }}>
         <CaptionBar segments={p.noteCaption} fromFrame={18} />
       </div>
       <div style={{ display: "none" }}>{frame}</div>
@@ -590,7 +593,7 @@ const OutroScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
       <div
         style={{
           position: "absolute",
-          top: 105,
+          top: SAFE.top - 55,
           left: 0,
           right: 0,
           display: "flex",
@@ -598,7 +601,7 @@ const OutroScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
           opacity: 0.95,
         }}
       >
-        <CampusBuilding width={840} roof={C.dark800} />
+        <CampusBuilding width={760} roof={C.dark800} />
       </div>
       <div
         style={{
@@ -609,8 +612,8 @@ const OutroScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          gap: 24,
-          paddingTop: 510,
+          gap: 14,
+          paddingTop: 540,
         }}
       >
         <FadeSlide fromFrame={2}>
@@ -623,14 +626,14 @@ const OutroScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
       <div
         style={{
           position: "absolute",
-          top: 800,
+          top: 745,
           left: 0,
           right: 0,
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
-          gap: 14,
-          padding: "0 50px",
+          gap: 12,
+          padding: "0 30px",
         }}
       >
         {p.summaryItems.map((item, i) => (
@@ -652,9 +655,9 @@ const OutroScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
                 style={{
                   backgroundColor: "#fff",
                   borderRadius: 16,
-                  padding: "18px 30px",
-                  fontFamily: "system-ui, sans-serif",
-                  fontSize: 34,
+                  padding: "14px 24px",
+                  fontFamily: FONT,
+                  fontSize: 30,
                   fontWeight: 900,
                   color: p.slots[i]?.accent ?? C.red600,
                   boxShadow: "0 12px 26px rgba(0,0,0,0.28)",
@@ -675,7 +678,7 @@ const OutroScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
           <div
             style={{
               position: "absolute",
-              top: 985,
+              top: 855,
               left: "50%",
               translate: "-50% 0",
               display: "flex",
@@ -690,9 +693,9 @@ const OutroScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
                 backgroundColor: C.dark800,
                 color: "#fff",
                 borderRadius: 999,
-                padding: "16px 38px",
-                fontFamily: "system-ui, sans-serif",
-                fontSize: 32,
+                padding: "12px 32px",
+                fontFamily: FONT,
+                fontSize: 28,
                 fontWeight: 800,
               }}
             >
@@ -705,7 +708,7 @@ const OutroScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
                   color: C.dark900,
                   borderRadius: 16,
                   padding: "16px 34px",
-                  fontFamily: "system-ui, sans-serif",
+                  fontFamily: FONT,
                   fontSize: 31,
                   fontWeight: 800,
                   textAlign: "center",
@@ -724,20 +727,20 @@ const OutroScene: React.FC<{ props: TemplateProps }> = ({ props: p }) => {
           position: "absolute",
           left: 0,
           right: 0,
-          bottom: 250,
+          bottom: 545,
           display: "flex",
           justifyContent: "center",
-          gap: 22,
+          gap: 18,
         }}
       >
         {p.slots.map((s, i) => (
           <PopIn key={s.label} fromFrame={12 + i * 0.4 * fps}>
-            <Character skin={s.skin} hair={s.hair} shirt={s.shirt} gown gownAccent={s.accent} pose="celebrate" width={245} />
+            <Character skin={s.skin} hair={s.hair} shirt={s.shirt} gown gownAccent={s.accent} pose="celebrate" width={225} />
           </PopIn>
         ))}
       </div>
 
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 92, display: "flex", justifyContent: "center" }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: SAFE_BOTTOM_Y - 118, display: "flex", justifyContent: "center" }}>
         <CaptionBar segments={p.summaryCaption} fromFrame={20} />
       </div>
     </AbsoluteFill>

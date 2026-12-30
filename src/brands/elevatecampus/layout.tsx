@@ -1,12 +1,35 @@
 import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { FONT } from "./font";
 import { C } from "./theme";
 
 /**
  * Layout dasar template elevateCAMPUS (clean, TANPA logo & TANPA footer).
  * User akan overlay/edit sendiri — jadi di sini TIDAK ada branding sama sekali.
  *
- * Kanvas: 1080x1920 (9:16 vertical, sama seperti referensi 720x1280).
+ * Kanvas: 1080x1920 (9:16 vertical). Konten WAJIB di dalam zona aman Reels:
+ *
+ *   SAFE-ZONE REELS (1080x1920):
+ *     ATAS  ~270px  -> header IG Reels (profil, "Reels", menu)
+ *     BAWAH ~430px  -> caption, tombol Follow, progress bar, tombol kanan
+ *     KANAN ~140px  -> tombol Like/Comment/Share
+ *     KIRI  ~60px   -> margin
+ *
+ *   => zona konten efektif: y = 270 .. 1490 (tinggi 1220px), x = 60 .. 940.
+ *   Semua scene di template.tsx dipadatkan di zona ini (lihat SAFE di bawah).
  */
+
+/** Batas zona aman Reels dalam piksel kanvas 1080x1920. */
+export const SAFE = {
+  top: 270,
+  bottom: 430, // jarak dari bawah yang TIDAK boleh diisi konten
+  left: 60,
+  right: 140, // jarak dari kanan untuk tombol aksi IG
+  width: 1080,
+  height: 1920,
+} as const;
+
+/** y konten terbawah yang diizinkan (1920 - 430 = 1490). */
+export const SAFE_BOTTOM_Y = SAFE.height - SAFE.bottom;
 
 /** Background cream hangat + aksen organik + lantai perspektif lembut. */
 export const SceneBackground: React.FC<{ variant?: "cream" | "red" }> = ({
@@ -65,8 +88,8 @@ export const SceneBackground: React.FC<{ variant?: "cream" | "red" }> = ({
         }}
       />
       {/* awan */}
-      <Cloud style={{ right: 70, top: 150, opacity: 0.9 }} />
-      <Cloud style={{ left: 130, top: 330, opacity: 0.6, scale: "0.65" }} />
+      <Cloud style={{ right: 160, top: 300, opacity: 0.9 }} />
+      <Cloud style={{ left: 90, top: 430, opacity: 0.6, scale: "0.65" }} />
       {/* daun abstrak melayang sangat pelan */}
       <LeafMark x={880} y={520} r={30} drift={drift} tone={C.gold300} />
       <LeafMark x={120} y={760} r={-20} drift={-drift} tone={C.red200} />
@@ -145,12 +168,12 @@ export const EyebrowPill: React.FC<{
     style={{
       backgroundColor: tone,
       color: textColor,
-      padding: "10px 28px",
+      padding: "8px 24px",
       borderRadius: 999,
-      fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
-      fontSize: 30,
+      fontFamily: FONT,
+      fontSize: 26,
       fontWeight: 800,
-      letterSpacing: 2.2,
+      letterSpacing: 2,
       textTransform: "uppercase",
       boxShadow: "0 6px 0 rgba(0,0,0,0.12)",
     }}
@@ -166,10 +189,10 @@ export const SceneTitle: React.FC<{
 }> = ({ segments, dark = false }) => (
   <div
     style={{
-      fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
-      fontSize: 64,
+      fontFamily: FONT,
+      fontSize: 56,
       fontWeight: 900,
-      lineHeight: 1.14,
+      lineHeight: 1.12,
       color: dark ? C.cream100 : C.dark500,
       textAlign: "center",
       maxWidth: 900,
@@ -251,15 +274,15 @@ export const CaptionBar: React.FC<{
         translate: `0px ${(1 - p) * 26}px`,
         backgroundColor: C.dark700,
         color: C.cream100,
-        padding: "20px 34px",
+        padding: "16px 30px",
         borderRadius: 18,
-        fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
-        fontSize: 40,
+        fontFamily: FONT,
+        fontSize: 36,
         fontWeight: 700,
-        lineHeight: 1.28,
+        lineHeight: 1.25,
         textAlign: "center",
-        maxWidth: 920,
-        boxShadow: "0 14px 34px rgba(12,7,5,0.28)",
+        maxWidth: 860,
+        boxShadow: "0 12px 28px rgba(12,7,5,0.28)",
       }}
     >
       {segments.map((s, i) =>
@@ -287,10 +310,10 @@ export const CharacterLabel: React.FC<{
       backgroundColor: bg,
       color: "#fff",
       borderRadius: 999,
-      padding: "12px 10px",
+      padding: "10px 10px",
       textAlign: "center",
-      fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
-      fontSize: 31,
+      fontFamily: FONT,
+      fontSize: 28,
       fontWeight: 800,
       letterSpacing: 0.4,
       boxShadow: "0 5px 0 rgba(0,0,0,0.15)",
@@ -308,15 +331,15 @@ export const InfoCard: React.FC<{
   active: boolean;
   children?: React.ReactNode;
   width?: number;
-}> = ({ title, accent = C.red500, active, children, width = 300 }) => (
+}> = ({ title, accent = C.red500, active, children, width = 284 }) => (
   <div
     style={{
       width,
-      minHeight: 150,
+      minHeight: 132,
       backgroundColor: active ? "#fff" : "rgba(255,255,255,0.45)",
       border: active ? "none" : `3px dashed ${C.dark300}`,
       borderRadius: 20,
-      padding: "26px 16px 20px",
+      padding: "22px 14px 16px",
       textAlign: "center",
       boxShadow: active ? "0 14px 30px rgba(12,7,5,0.16)" : "none",
       position: "relative",
@@ -337,8 +360,8 @@ export const InfoCard: React.FC<{
     />
     <div
       style={{
-        fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
-        fontSize: 25,
+        fontFamily: FONT,
+        fontSize: 24,
         fontWeight: 800,
         color: active ? C.dark500 : C.dark300,
         lineHeight: 1.25,
@@ -389,8 +412,8 @@ export const BookshelfBackdrop: React.FC = () => {
     <div
       style={{
         position: "absolute",
-        top: 380,
-        bottom: 180,
+        top: 620,
+        bottom: 560,
         left: -30,
         right: -30,
         display: "flex",

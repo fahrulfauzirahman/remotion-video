@@ -44,3 +44,18 @@ Red 500 `#C62828` (utama), Gold 500 `#FFB800`, Cream 200 `#FEFAF3`, Dark 500 `#2
 Render utama lewat GitHub Actions (mesin lokal macOS lama tidak bisa render):
 tab Actions → **Render Remotion Video** → Run workflow → composition `ElevateCampus-Template`.
 Hasil MP4 di-download dari Artifacts run tersebut.
+
+## Safe-zone Reels (WAJIB)
+
+Konten dipadatkan di tengah. Jangan taruh elemen penting di:
+- **Atas ~270px** — tertutup header IG Reels
+- **Bawah ~430px** — tertutup caption IG, tombol Follow, progress bar
+- **Kanan ~140px** — tertutup tombol Like/Comment/Share
+
+Konstanta ada di `src/brands/elevatecampus/layout.tsx` (`SAFE`, `SAFE_BOTTOM_Y` = 1490).
+Zona konten efektif: **y 270–1490, x 60–940** (kanvas 1080×1920).
+
+## Font
+
+**DM Sans** dari Google Fonts via `@remotion/google-fonts` — lihat `src/brands/elevatecampus/font.ts`.
+Semua teks template memakai `FONT` dari file itu. Jangan pakai system-ui untuk brand ini.
