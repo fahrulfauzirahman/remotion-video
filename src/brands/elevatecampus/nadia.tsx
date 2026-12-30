@@ -123,7 +123,7 @@ const BgBlue: React.FC = () => (
         left: 0,
         right: 0,
         bottom: 0,
-        height: 470,
+        height: 600,
         background:
           "repeating-linear-gradient(90deg, #E7C69E 0 150px, #DFBA93 150px 300px)",
         opacity: 0.85,
@@ -330,13 +330,15 @@ const Scene1: React.FC = () => {
         <div
           style={{
             position: "absolute",
-            left: 10,
-            bottom: 444,
+            left: 18,
+            bottom: 556,
             translate: `0px ${bob}px`,
             opacity: fadeIn(frame, 2, fps, 0.6),
           }}
         >
-          <Sprite name="nadia-sad.png" width={600} />
+          <div style={{ scale: "-1 1" }}>
+            <Sprite name="nadia-sad.png" width={716} />
+          </div>
         </div>
 
         {/* kartu notifikasi teman, muncul satu per satu dari kanan */}
@@ -399,7 +401,7 @@ const Scene1: React.FC = () => {
       </TitleBlock>
 
       <CaptionSlot>
-        {frame < 2.4 * fps ? (
+        <div style={{ opacity: 1 - fadeIn(frame, 2.3 * fps, fps, 0.5), display: "flex", justifyContent: "center" }}>
           <CaptionBar
             fromFrame={12}
             segments={[
@@ -408,7 +410,8 @@ const Scene1: React.FC = () => {
               { text: ", tapi kamu…" },
             ]}
           />
-        ) : (
+        </div>
+        <div style={{ position: "absolute", inset: 0, display: "flex", justifyContent: "center", opacity: fadeIn(frame, 2.4 * fps, fps, 0.5) }}>
           <CaptionBar
             fromFrame={2.4 * fps}
             segments={[
@@ -416,7 +419,7 @@ const Scene1: React.FC = () => {
               { text: "setiap hari?", highlight: true },
             ]}
           />
-        )}
+        </div>
       </CaptionSlot>
     </AbsoluteFill>
   );
@@ -537,19 +540,19 @@ const Scene2: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          right: 36,
-          bottom: 448,
+          right: 20,
+          bottom: 512,
           opacity: fadeIn(frame, 6, fps, 0.6) * (1 - dim * 0.12),
           translate: `0px ${slump}px`,
           filter: `brightness(${1 - dim * 0.16}) saturate(${1 - dim * 0.25})`,
           zIndex: 1,
         }}
       >
-        <Sprite name="nadia-sad.png" width={338} />
+        <div style={{ scale: "-1 1" }}><Sprite name="nadia-sad.png" width={452} /></div>
       </div>
 
       <CaptionSlot>
-        {frame < 2.8 * fps ? (
+        <div style={{ opacity: 1 - fadeIn(frame, 2.7 * fps, fps, 0.5), display: "flex", justifyContent: "center" }}>
           <CaptionBar
             fromFrame={15}
             segments={[
@@ -557,7 +560,8 @@ const Scene2: React.FC = () => {
               { text: "sudah dikirim.", highlight: true },
             ]}
           />
-        ) : (
+        </div>
+        <div style={{ position: "absolute", inset: 0, display: "flex", justifyContent: "center", opacity: fadeIn(frame, 2.8 * fps, fps, 0.5) }}>
           <CaptionBar
             fromFrame={2.8 * fps}
             segments={[
@@ -565,7 +569,7 @@ const Scene2: React.FC = () => {
               { text: "belum ada panggilan.", highlight: true },
             ]}
           />
-        )}
+        </div>
       </CaptionSlot>
     </AbsoluteFill>
   );
@@ -679,14 +683,16 @@ const Scene3: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          left: 16,
-          bottom: 448,
+          left: 8,
+          bottom: 552,
           opacity: fadeIn(frame, 8, fps),
           translate: `${gazeX}px 0px`,
           zIndex: 2,
         }}
       >
-        <Sprite name="nadia-sad.png" width={468} />
+        <div style={{ scale: "-1 1" }}>
+          <Sprite name="nadia-sad.png" width={584} />
+        </div>
       </div>
 
       <CaptionSlot>
@@ -889,14 +895,14 @@ const Scene4: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          left: 22,
-          bottom: 448,
+          left: 14,
+          bottom: 496,
           opacity: fadeIn(frame, 0.8 * fps, fps, 0.6),
           translate: `0px ${bobY(frame, fps, 6)}px`,
           zIndex: 2,
         }}
       >
-        <Sprite name="nadia-smile.png" width={344} />
+        <Sprite name="nadia-smile.png" width={432} />
       </div>
 
       <CaptionSlot>
@@ -1137,18 +1143,18 @@ const Scene5: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          left: 30,
-          bottom: 448,
+          left: 20,
+          bottom: 470,
           opacity: fadeIn(frame, 0.5 * fps, fps, 0.6),
           translate: `0px ${bobY(frame, fps, 6)}px`,
           zIndex: 2,
         }}
       >
-        <Sprite name="nadia-smile.png" width={330} />
+        <Sprite name="nadia-smile.png" width={384} />
       </div>
 
       <CaptionSlot>
-        {frame < 4.4 * fps ? (
+        <div style={{ opacity: 1 - fadeIn(frame, 4.3 * fps, fps, 0.5), display: "flex", justifyContent: "center" }}>
           <CaptionBar
             fromFrame={18}
             segments={[
@@ -1157,7 +1163,8 @@ const Scene5: React.FC = () => {
               { text: " untuk posisi yang sama." },
             ]}
           />
-        ) : (
+        </div>
+        <div style={{ position: "absolute", inset: 0, display: "flex", justifyContent: "center", opacity: fadeIn(frame, 4.4 * fps, fps, 0.5) }}>
           <CaptionBar
             fromFrame={4.4 * fps}
             segments={[
@@ -1165,7 +1172,7 @@ const Scene5: React.FC = () => {
               { text: "paling sering diminta.", highlight: true },
             ]}
           />
-        )}
+        </div>
       </CaptionSlot>
     </AbsoluteFill>
   );
@@ -1192,14 +1199,14 @@ const Scene6: React.FC = () => {
         <div
           style={{
             position: "absolute",
-            left: 14,
-            bottom: 448,
+            left: 8,
+            bottom: 548,
             opacity: fadeIn(frame, 4, fps, 0.6),
             translate: `0px ${bobY(frame, fps, 5)}px`,
             zIndex: 2,
           }}
         >
-          <Sprite name="nadia-smile.png" width={504} />
+          <Sprite name="nadia-smile.png" width={612} />
         </div>
 
         {/* catatan dengan sorotan utama */}
