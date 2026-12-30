@@ -18,19 +18,28 @@ import { CampusStudent, type ExprName, type PoseName } from "./campus-student";
  * Target: mahasiswa & fresh graduate 18–25. Konsep: fear of falling behind.
  * Format: direct-to-camera, satu talent = CampusStudent BEKU
  * (tag freeze-campus-student-2026-12-31; nilai karakter TIDAK diubah —
- * hanya wadah luarnya yang di-scaled untuk close-up talent).
+ * hanya wadah luarnya yang di-scale/digeser untuk membingkai close-up talent).
  *
- * Teknik kamera (senior motion-graphic style):
- *  - Hook 0–4s: punch-in dari wide ke CLOSE-UP wajah, teks "KETINGGALAN?" pop.
- *  - Tension 4–8.3s: panel LinkedIn muncul di kanan, feed MEN-SCROLL naik
- *    selaras VO (kerja → bisnis → S2); karakter noleh ke panel.
- *  - "Terus kamu?" 8.8–10s: kamera whip-pan balik ke wajah (scale tetap).
- *  - Twist 11.5–20.9s: panel slide-out pergi; close-up intim dengan
- *    micro-drift sinematik + nod kecil di "Tapi pernah kepikiran nggak...".
- *  - Payoff 20.9–26s: SLOW PUSH-IN terus-menerus ke wajah saat VO payoff.
- *  - CTA 26.1–30s: pull-back ke framing lebar, pertanyaan + pill komentar.
- * Caption di LUAR kamera (tetap diam & terbaca). Safe-zone Reels penuh:
- * konten di y=270..1490, x=60..940 (konvensi layout.tsx elevateCAMPUS).
+ * Teknik kamera (senior motion-graphic style) — kamera menggerakkan TALENT,
+ * bukan seluruh frame:
+ *  - Scene TIDAK di-scale global. Zoom = scale wadah talent dari tumpuan kaki
+ *    (transform-origin bawah-tengah) + translate, jadi kaki tidak pernah
+ *    terdorong ke bawah caption dan teks tidak pernah kepotong zoom.
+ *  - Judul hook, stempel "KETINGGALAN?", panel LinkedIn, pill CTA, dan caption
+ *    SEMUA di luar talent — statis & terbaca (seperti lower-third broadcast).
+ *  - Hook 0–3s: punch-in 1.0→1.22x ke wajah; stempel pop lalu fade saat punch selesai.
+ *  - Tension 4–8.8s: talent scale 1.12x + geser KIRI 130px, panel LinkedIn
+ *    slide-in di kanan (x≤940) dan feed men-scroll mengikuti VO
+ *    (kerja → bisnis → S2) — wajah bebas, tidak tertutup panel.
+ *  - "Terus kamu?" 8.8s: panel slide-out PERGI, talent whip kembali ke tengah
+ *    scale 1.28x — tatap kamera.
+ *  - Twist 11.5s: close-up intim 1.34x + nod kecil di "Tapi pernah kepikiran nggak...".
+ *  - Payoff 20.9s: SLOW PUSH-IN 1.34→1.44x terus-menerus + micro-drift sinematik.
+ *  - CTA 26.1s: PULL-BACK ke framing lebar 1.0x, pose lambaian, pill komentar.
+ * Safe-zone Reels penuh: konten y=270..1490, x=60..940.
+ * Frame terverifikasi: kaki talent y≤1318 selalu (caption mulai y=1340),
+ * rambut close-up terendah y≈294 (di bawah header IG 270px), judul hook
+ * tidak pernah kepotong karena di luar kamera.
  *
  * VO: public/vo/takut-apa.mp3 (scripts/takut-vo.py, GadisNeural +25% pitch +4Hz).
  */
@@ -48,13 +57,10 @@ const seg = (frame: number, from: number, to: number, useEase = true) =>
 // ------------------------------------------------------------------- timing
 
 const T = {
-  hookEnd: 4.0,
   panelIn: 4.0,
   scrollStart: 4.4,
   terus: 8.8,
-  panelOut: 10.0,
   twistNod: 11.9,
-  payoff: 20.9,
   cta: 26.1,
 };
 
@@ -105,7 +111,7 @@ const FEED: FeedItem[] = [
   { initials: "RA", name: "Rani Anggraini", role: "Product Designer · Jakarta", msg: "Baru mulai kerja pertama! 🎉", tone: C.red500 },
   { initials: "BP", name: "Bima Prasetyo", role: "Founder · Kopi Nusantara", msg: "Outlet ke-3 resmi dibuka ☕", tone: C.gold600 },
   { initials: "SA", name: "Sinta Ayu", role: "MSc Student · Belanda", msg: "Accepted! Lanjut S2 tahun ini ✈️", tone: C.red400 },
-  { initials: "DI", name: "DimasIntan", role: "Software Engineer · Bandung", msg: "Promosi jadi senior engineer 🚀", tone: C.gold500 },
+  { initials: "DI", name: "Dimas Intan", role: "Software Engineer · Bandung", msg: "Promosi jadi senior engineer 🚀", tone: C.gold500 },
   { initials: "NT", name: "Nadia Tirta", role: "Content Strategist · Surabaya", msg: "100K followers pertama! Terima kasih 🙏", tone: C.red600 },
 ];
 
@@ -151,38 +157,41 @@ const FeedCard: React.FC<{ item: FeedItem }> = ({ item }) => (
   </div>
 );
 
-// --------------------------------------------------------------- kamera
+// ------------------------------------------------------- kamera talent
 
-type CamKey = { f: number; s: number; ox: number; oy: number };
+type TalentKey = { f: number; s: number; tx: number; ty: number };
 
-const CAM_KEYS: CamKey[] = [
-  { f: 0, s: 1.0, ox: 50, oy: 52 }, // wide pembuka
-  { f: 30, s: 1.32, ox: 50, oy: 22 }, // hook: punch-in close-up wajah
-  { f: 120, s: 1.3, ox: 42, oy: 24 }, // tension: tahan close-up, panel masuk
-  { f: 264, s: 1.3, ox: 50, oy: 22 }, // "Terus kamu?" whip balik ke wajah
-  { f: 345, s: 1.26, ox: 50, oy: 24 }, // twist: close-up intim
-  { f: 627, s: 1.46, ox: 50, oy: 18 }, // payoff: slow push-in ke wajah
-  { f: 783, s: 1.08, ox: 50, oy: 38 }, // CTA: pull-back
-  { f: 900, s: 1.0, ox: 50, oy: 52 }, // akhir: framing lebar penuh
+/** [frame, scale, translateX, translateY] — dihitung dari framing v2 terverifikasi:
+ *  wide: kaki y=1318, rambut y≈690. Scale dari origin bawah-tengah wadah
+ *  (kaki diam di tempat), ty negatif mengangkat talent untuk close-up. */
+const TALENT_KEYS: TalentKey[] = [
+  { f: 0, s: 1.0, tx: 0, ty: 0 }, // wide pembuka
+  { f: 90, s: 1.22, tx: 0, ty: -50 }, // hook: punch-in ke wajah (0–3s)
+  { f: 150, s: 1.12, tx: -130, ty: -45 }, // tension: geser kiri, panel masuk
+  { f: 264, s: 1.12, tx: -130, ty: -45 }, // tahan sampai "Terus kamu?"
+  { f: 300, s: 1.28, tx: 0, ty: -70 }, // whip kembali ke tengah, tatap kamera
+  { f: 345, s: 1.34, tx: 0, ty: -90 }, // twist: close-up intim
+  { f: 783, s: 1.44, tx: 0, ty: -120 }, // payoff: slow push-in terus-menerus
+  { f: 840, s: 1.0, tx: 0, ty: 0 }, // CTA: pull-back ke lebar
+  { f: 900, s: 1.0, tx: 0, ty: 0 },
 ];
 
-const camAt = (frame: number, fps: number): [number, number, number] => {
-  if (frame <= CAM_KEYS[0].f) return [CAM_KEYS[0].s, CAM_KEYS[0].ox, CAM_KEYS[0].oy];
-  for (let i = 1; i < CAM_KEYS.length; i++) {
-    const to = CAM_KEYS[i];
+const talentAt = (frame: number): TalentKey => {
+  if (frame <= TALENT_KEYS[0].f) return TALENT_KEYS[0];
+  for (let i = 1; i < TALENT_KEYS.length; i++) {
+    const to = TALENT_KEYS[i];
     if (frame <= to.f) {
-      const from = CAM_KEYS[i - 1];
+      const from = TALENT_KEYS[i - 1];
       const k = interpolate(frame, [from.f, to.f], [0, 1], { ...clamp, easing: INOUT });
-      void fps;
-      return [
-        from.s + (to.s - from.s) * k,
-        from.ox + (to.ox - from.ox) * k,
-        from.oy + (to.oy - from.oy) * k,
-      ];
+      return {
+        f: frame,
+        s: from.s + (to.s - from.s) * k,
+        tx: from.tx + (to.tx - from.tx) * k,
+        ty: from.ty + (to.ty - from.ty) * k,
+      };
     }
   }
-  const last = CAM_KEYS[CAM_KEYS.length - 1];
-  return [last.s, last.ox, last.oy];
+  return TALENT_KEYS[TALENT_KEYS.length - 1];
 };
 
 // ------------------------------------------------------------------- scene
@@ -197,7 +206,7 @@ const TakutScene: React.FC = () => {
   const blinkOn = (t % 2.6) > 2.45 && t > 1.0;
   let expression: ExprName;
   if (blinkOn) expression = "blink";
-  else if (frame < 8.8 * fps) expression = "surprised"; // hook + tension: kaget lihat feed
+  else if (frame < 10 * fps) expression = "surprised"; // hook + tension + "Terus kamu?"
   else if (frame < 16.8 * fps) expression = "thinking"; // twist: mikir
   else if (frame < T.cta * fps) expression = "neutral"; // payoff: tenang, jujur
   else expression = "laugh"; // CTA: ramah, tanya balik
@@ -214,27 +223,36 @@ const TakutScene: React.FC = () => {
     5;
   const phase = t * Math.PI * 2 * 0.5;
 
-  // --- kamera ---
-  const [camScaleRaw, camOx, camOy] = camAt(frame, fps);
-  const microDrift = frame >= 345 && frame < 783 ? Math.sin(t * Math.PI * 2 * 0.18) * 0.012 : 0;
-  const camScale = camScaleRaw + microDrift;
+  // --- kamera talent + parallax background halus ---
+  const talent = talentAt(frame);
+  const microDriftY =
+    frame >= 345 && frame < 783 ? Math.sin(t * Math.PI * 2 * 0.18) * 6 : 0;
+  const introScale = 0.94 + 0.06 * seg(frame, 0.1 * fps, 0.8 * fps);
+  const bgTx = talent.tx * 0.25;
+  const bgTy = talent.ty * 0.25;
 
-  // --- panel LinkedIn: masuk 4s, scroll mengikuti VO, pergi 10s ---
+  // --- panel LinkedIn: masuk 4s, scroll mengikuti VO, pergi 8.8s ---
   const panelIn = seg(frame, T.panelIn * fps, (T.panelIn + 0.7) * fps);
-  const panelOut = seg(frame, T.panelOut * fps, (T.panelOut + 0.7) * fps);
+  const panelOut = seg(frame, T.terus * fps, (T.terus + 0.7) * fps);
   const panelVisible = panelIn > 0.001 && panelOut < 0.999;
   const scrollY = interpolate(frame, [T.scrollStart * fps, 8.3 * fps], [0, -640], {
     ...clamp,
     easing: Easing.inOut(Easing.quad),
   });
 
-  // --- teks hook "KETINGGALAN?" ---
+  // --- judul hook: tampil di awal, fade saat panel/twist, kembali saat CTA wide ---
+  const titleIn = seg(frame, 0.1 * fps, 0.6 * fps);
+  const titleGone = 1 - seg(frame, 3.8 * fps, 4.3 * fps);
+  const titleBack = seg(frame, 27.2 * fps, 28.0 * fps);
+  const titleOpacity = titleIn * Math.max(titleGone, titleBack);
+
+  // --- stempel hook "KETINGGALAN?": pop 0.35s, fade sebelum punch selesai ---
   const hookPop = spring({
     frame: frame - 0.35 * fps,
     fps,
     config: { damping: 10, stiffness: 170, mass: 0.85 },
   });
-  const hookOut = 1 - seg(frame, 3.6 * fps, 4.1 * fps);
+  const hookOut = 1 - seg(frame, 2.3 * fps, 2.8 * fps);
   const hookScale = Math.max(0.001, Math.min(1.15, hookPop)) * (0.85 + 0.15 * hookOut);
 
   // --- pill komentar CTA ---
@@ -245,16 +263,8 @@ const TakutScene: React.FC = () => {
     <AbsoluteFill style={{ overflow: "hidden", backgroundColor: C.cream200, fontFamily: FONT }}>
       <Audio src={staticFile("vo/takut-apa.mp3")} />
 
-      {/* KAMERA: seluruh scene di-zoom/pan di sini. Caption di luar. */}
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          scale: `${camScale}`,
-          transformOrigin: `${camOx}% ${camOy}%`,
-        }}
-      >
-        {/* dekorasi brand (hanya di dalam zona aman) */}
+      {/* latar + parallax kamera halus (mengikuti kamera talent) */}
+      <div style={{ position: "absolute", inset: 0, translate: `${bgTx}px ${bgTy}px` }}>
         <div
           style={{
             position: "absolute",
@@ -279,186 +289,188 @@ const TakutScene: React.FC = () => {
             opacity: 0.9,
           }}
         />
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 270,
+          width: 10,
+          height: 1220,
+          backgroundColor: C.red500,
+          borderRadius: "0 6px 6px 0",
+        }}
+      />
+
+      {/* TALENT — satu-satunya yang di-zoom kamera (dari tumpuan kaki) */}
+      <div
+        style={{
+          position: "absolute",
+          left: 33,
+          top: 643,
+          width: 1013,
+          height: 675,
+          scale: `${introScale * talent.s}`,
+          translate: `${talent.tx}px ${talent.ty + microDriftY}px`,
+          transformOrigin: "50% 100%",
+        }}
+      >
         <div
           style={{
             position: "absolute",
-            left: 0,
-            top: 270,
-            width: 10,
-            height: 1220,
-            backgroundColor: C.red500,
-            borderRadius: "0 6px 6px 0",
+            left: "18%",
+            right: "10%",
+            bottom: "4%",
+            height: 22,
+            borderRadius: "50%",
+            backgroundColor: "rgba(23,13,10,0.14)",
           }}
         />
+        <CampusStudent
+          pose={pose}
+          expression={expression}
+          waveAmp={waveAmp}
+          nod={nodTwist + nodCTA}
+          phase={phase}
+        />
+      </div>
 
-        {/* karakter talent — wadah di-scale untuk close-up; nilai beku utuh */}
+      {/* panel LinkedIn (4–9.5s) — statis di kanan, feed scroll di dalamnya */}
+      {panelVisible && (
         <div
           style={{
             position: "absolute",
-            left: 33,
-            top: 643,
-            width: 1013,
-            height: 675,
-            scale: `${0.94 + 0.06 * seg(frame, 0.1 * fps, 0.8 * fps)}`,
-            transformOrigin: "50% 100%",
+            right: 140,
+            top: 600,
+            width: 430,
+            opacity: panelIn * (1 - panelOut),
+            translate: `${(1 - panelIn) * 600 + panelOut * 600}px 0px`,
           }}
         >
           <div
             style={{
-              position: "absolute",
-              left: "18%",
-              right: "10%",
-              bottom: "4%",
-              height: 22,
-              borderRadius: "50%",
-              backgroundColor: "rgba(23,13,10,0.14)",
-            }}
-          />
-          <CampusStudent
-            pose={pose}
-            expression={expression}
-            waveAmp={waveAmp}
-            nod={nodTwist + nodCTA}
-            phase={phase}
-          />
-        </div>
-
-        {/* panel LinkedIn (4–10.7s) */}
-        {panelVisible && (
-          <div
-            style={{
-              position: "absolute",
-              right: 140,
-              top: 600,
-              width: 430,
-              opacity: panelIn * (1 - panelOut),
-              translate: `${(1 - panelIn) * 600 + panelOut * 600}px 0px`,
+              backgroundColor: C.dark700,
+              color: C.cream100,
+              fontSize: 24,
+              fontWeight: 900,
+              letterSpacing: 1.5,
+              borderRadius: "18px 18px 0 0",
+              padding: "12px 20px",
             }}
           >
+            LinkedIn · Baru saja
+          </div>
+          <div style={{ height: 460, overflow: "hidden", borderRadius: "0 0 18px 18px" }}>
             <div
               style={{
-                backgroundColor: C.dark700,
-                color: C.cream100,
-                fontSize: 24,
-                fontWeight: 900,
-                letterSpacing: 1.5,
-                borderRadius: "18px 18px 0 0",
-                padding: "12px 20px",
+                display: "flex",
+                flexDirection: "column",
+                gap: 16,
+                padding: 16,
+                backgroundColor: C.cream300,
+                translate: `0px ${scrollY}px`,
               }}
             >
-              LinkedIn · Baru saja
-            </div>
-            <div style={{ height: 460, overflow: "hidden", borderRadius: "0 0 18px 18px" }}>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 16,
-                  padding: 16,
-                  backgroundColor: C.cream300,
-                  translate: `0px ${scrollY}px`,
-                }}
-              >
-                {FEED.map((item) => (
-                  <FeedCard key={item.name} item={item} />
-                ))}
-              </div>
+              {FEED.map((item) => (
+                <FeedCard key={item.name} item={item} />
+              ))}
             </div>
           </div>
-        )}
+        </div>
+      )}
 
-        {/* hook atas */}
+      {/* judul hook — di luar kamera, tidak pernah kepotong */}
+      <div
+        style={{
+          position: "absolute",
+          top: 290,
+          left: 60,
+          right: 140,
+          textAlign: "center",
+          opacity: titleOpacity,
+          translate: `0px ${(1 - titleOpacity) * -18}px`,
+        }}
+      >
+        <div
+          style={{
+            display: "inline-block",
+            backgroundColor: C.red500,
+            color: C.cream50,
+            fontSize: 27,
+            fontWeight: 800,
+            letterSpacing: 2,
+            borderRadius: 999,
+            padding: "8px 26px",
+            marginBottom: 16,
+          }}
+        >
+          KAMU SEBENARNYA TAKUT APA?
+        </div>
+        <div style={{ fontSize: 56, fontWeight: 900, lineHeight: 1.12, color: C.dark500 }}>
+          Temanmu sukses.{" "}
+          <span style={{ color: C.red500 }}>Kamu kapan?</span>
+        </div>
+      </div>
+
+      {/* stempel layar hook: KETINGGALAN? */}
+      {frame < 2.9 * fps && (
         <div
           style={{
             position: "absolute",
-            top: 290,
+            top: 430,
             left: 60,
             right: 140,
             textAlign: "center",
-            opacity: seg(frame, 0.1 * fps, 0.6 * fps),
+            opacity: hookOut,
+            scale: `${hookScale}`,
+            rotate: "-2deg",
           }}
         >
-          <div
+          <span
             style={{
               display: "inline-block",
-              backgroundColor: C.red500,
-              color: C.cream50,
-              fontSize: 27,
-              fontWeight: 800,
+              backgroundColor: C.gold400,
+              color: C.dark900,
+              fontSize: 72,
+              fontWeight: 900,
               letterSpacing: 2,
-              borderRadius: 999,
-              padding: "8px 26px",
-              marginBottom: 16,
+              borderRadius: 20,
+              padding: "6px 30px 10px",
+              boxShadow: `0 8px 0 ${C.gold600}, 0 22px 40px rgba(23,13,10,0.25)`,
             }}
           >
-            KAMU SEBENARNYA TAKUT APA?
-          </div>
-          <div style={{ fontSize: 56, fontWeight: 900, lineHeight: 1.12, color: C.dark500 }}>
-            Temanmu sukses.{" "}
-            <span style={{ color: C.red500 }}>Kamu kapan?</span>
-          </div>
+            KETINGGALAN?
+          </span>
         </div>
+      )}
 
-        {/* teks layar hook: KETINGGALAN? */}
-        {frame < 4.2 * fps && (
-          <div
-            style={{
-              position: "absolute",
-              top: 520,
-              left: 60,
-              right: 140,
-              textAlign: "center",
-              opacity: hookOut,
-              scale: `${hookScale}`,
-              rotate: "-2deg",
-            }}
-          >
-            <span
-              style={{
-                display: "inline-block",
-                backgroundColor: C.gold400,
-                color: C.dark900,
-                fontSize: 72,
-                fontWeight: 900,
-                letterSpacing: 2,
-                borderRadius: 20,
-                padding: "6px 30px 10px",
-                boxShadow: `0 8px 0 ${C.gold600}, 0 22px 40px rgba(23,13,10,0.25)`,
-              }}
-            >
-              KETINGGALAN?
-            </span>
-          </div>
-        )}
-
-        {/* pill komentar (CTA 26.4s+) */}
+      {/* pill komentar (CTA 26.4s+) */}
+      <div
+        style={{
+          position: "absolute",
+          left: 60,
+          right: 140,
+          top: 618,
+          display: "flex",
+          justifyContent: "center",
+          opacity: ctaIn,
+          translate: `0px ${(1 - ctaIn) * 24}px`,
+          scale: `${ctaPulse}`,
+        }}
+      >
         <div
           style={{
-            position: "absolute",
-            left: 60,
-            right: 140,
-            top: 618,
-            display: "flex",
-            justifyContent: "center",
-            opacity: ctaIn,
-            translate: `0px ${(1 - ctaIn) * 24}px`,
-            scale: `${ctaPulse}`,
+            backgroundColor: C.red500,
+            color: C.cream50,
+            fontSize: 34,
+            fontWeight: 900,
+            borderRadius: 999,
+            padding: "16px 42px",
+            boxShadow: "0 16px 34px rgba(185,35,35,0.35)",
+            whiteSpace: "nowrap",
           }}
         >
-          <div
-            style={{
-              backgroundColor: C.red500,
-              color: C.cream50,
-              fontSize: 34,
-              fontWeight: 900,
-              borderRadius: 999,
-              padding: "16px 42px",
-              boxShadow: "0 16px 34px rgba(185,35,35,0.35)",
-              whiteSpace: "nowrap",
-            }}
-          >
-            Jawab di komentar 👇
-          </div>
+          Jawab di komentar 👇
         </div>
       </div>
 
