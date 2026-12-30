@@ -1,3 +1,4 @@
+import { Audio } from "@remotion/media";
 import {
   AbsoluteFill,
   Composition,
@@ -5,6 +6,7 @@ import {
   Sequence,
   interpolate,
   spring,
+  staticFile,
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
@@ -39,7 +41,8 @@ import { C } from "./theme";
  * numberOfAspects (lihat calculateMetadata) — jadi tinggal isi kontennya.
  *
  * Timing default @30fps: hook 5s, tiap aspek 9s (3 reveal @ ~2.6s),
- * catatan 6s, penutup 6s. Scene contoh "S1/S2/S3" memakai judul asli
+ * catatan 6s, penutup 6s. VO Bahasa Indonesia (script:
+ * scripts/generate-vo.py) mulai di tiap caption muncul. Scene contoh "S1/S2/S3" memakai judul asli
  * referensi sebagai placeholder konten — ganti lewat props!
  */
 
@@ -92,6 +95,8 @@ export type TemplateProps = {
   /** KOSONG = clean. Isi sendiri nanti, contoh: 'Komen "guide campus"' */
   ctaSubText: string;
   showNote: boolean;
+  /** Path audio VO di public/ (mis. "vo/vo-full.mp3"). Kosong = tanpa VO. */
+  voSrc: string;
 };
 
 // ---------------------------------------------------------------- timing
@@ -799,6 +804,7 @@ export const ElevateCampusTemplate: React.FC<TemplateProps> = (props) => {
   return (
     <AbsoluteFill style={{ backgroundColor: C.cream200 }}>
       <CharacterDefs />
+      {p.voSrc ? <Audio src={staticFile(p.voSrc)} /> : null}
       {atoms.map((a) => a.node)}
     </AbsoluteFill>
   );
@@ -946,4 +952,5 @@ export const defaultElevateProps: TemplateProps = {
   ctaText: "",
   ctaSubText: "",
   showNote: true,
+  voSrc: "vo/vo-full.mp3",
 };

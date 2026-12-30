@@ -59,3 +59,24 @@ Zona konten efektif: **y 270–1490, x 60–940** (kanvas 1080×1920).
 
 **DM Sans** dari Google Fonts via `@remotion/google-fonts` — lihat `src/brands/elevatecampus/font.ts`.
 Semua teks template memakai `FONT` dari file itu. Jangan pakai system-ui untuk brand ini.
+
+## Voice-over (VO)
+
+Template memakai VO Bahasa Indonesia agar narasi sinkron dengan caption:
+suara `id-ID-GadisNeural` (edge-tts), digabung pakai ffmpeg.
+
+- Audio jadi: `public/vo/vo-full.mp3` (44 detik, sinkron per-reveal)
+- Script: `scripts/generate-vo.py` — teks di script HARUS sama dengan
+  caption di `defaultElevateProps` (template.tsx)
+- Kontrol di props: `voSrc` (kosong `""` = tanpa VO)
+
+Ganti naskahnya:
+
+```bash
+# 1) edit LINES di scripts/generate-vo.py (samakan dengan caption template)
+/tmp/tts-venv/bin/python scripts/generate-vo.py
+#    (kalau venv belum ada: python3 -m venv /tmp/tts-venv && /tmp/tts-venv/bin/pip install edge-tts)
+# 2) commit public/vo/vo-full.mp3, lalu render via GitHub Actions seperti biasa
+```
+
+Ganti suara: ubah `VOICE` di script (contoh lain: `id-ID-ArdiNeural` — laki-laki).

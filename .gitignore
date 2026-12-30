@@ -9,3 +9,6 @@ out
 # Render output & local props (workflow CI pakai props.json sementara)
 out/
 props.json
+
+# File kerja generate VO (hasil jadi vo-full.mp3 yang di-commit)
+public/vo/_parts/
