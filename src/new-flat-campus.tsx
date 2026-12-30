@@ -100,72 +100,90 @@ const CampusStudent: React.FC<{
   const P = POSES[pose];
   const g = (name: string): RigNode => P.groups?.[name] ?? { paths: [] };
 
-  // offsets pose -> kanvas lokal 720x720 (pose step/wave memakai frame aslinya)
-  const off =
-    pose === "hold"
-      ? { x: -164.4, y: -201.1 }
-      : pose === "wave"
-        ? { x: -516.4, y: -198.1 }
-        : { x: -868.4, y: -201.1 };
+  // bbox pose asli (dari sheet, endpoint path) -> crop viewBox per pose
+  const poseBox: Record<PoseName, { x: number; y: number; w: number; h: number }> = {
+    hold: { x: 83, y: 178, w: 234, h: 617 },
+    wave: { x: 439, y: 176, w: 283, h: 619 },
+    step: { x: 793, y: 179, w: 219, h: 614 },
+  };
+  const vb = poseBox[pose];
 
-  // ---- kaki: rotasi di lutut lawan fase (hindari putus di pangkal paha)
-  const stepA = step * 22 * walkAmp;
-  const stepB = -step * 22 * walkAmp;
-  const hipF = { x: 212.4, y: 437.9 };
-  const hipB = { x: 136.6, y: 437.9 };
+  // pivot pangkal paha = tengah atas bbox paha (pose hold, koordinat asli)
+  const hipF = { x: 237, y: 556 };
+  const hipB = { x: 181, y: 550 };
+  const stepA = step * 20 * walkAmp;
+  const stepB = -step * 20 * walkAmp;
 
-  // ---- tangan lambaian: pivot siku, goyang kecil
+  // tangan lambaian: pivot siku pose wave (koordinat asli)
   const waveRot = Math.sin(phase * 2) * 14 * waveAmp;
-  const elbowWave = { x: 297.2, y: 237.2 }; // kanvas lokal wave (633.6,435.3)off
-  const shoulderWave = { x: 165.5, y: 175.2 }; // (681.9,373.3)off
+  const elbowWave = { x: 631.5, y: 455.8 };
 
-  // ---- kepala: miring halus + anggukan
+  // kepala: pivot leher (pose hold)
   const headTilt = Math.sin(phase) * 1.2 * walkAmp + nod;
-  const neckP = { x: 206, y: 150 };
+  const neckP = { x: 197.4, y: 346.1 };
   const bob = -Math.abs(Math.sin(phase)) * 6 * walkAmp;
 
-  const exprPaths = EXPRESSIONS[expression];
+  // ekspresi: path contoh (150x180 di y≈878) dipetakan ke bbox wajah pose
+  const faceBox: Record<PoseName, { x: number; y: number; w: number; h: number }> = {
+    hold: { x: 171.4, y: 283.1, w: 70, h: 52 },
+    wave: { x: 519, y: 280.9, w: 69, h: 74.9 },
+    step: { x: 878.1, y: 284.6, w: 70.4, h: 43.1 },
+  };
+  const exprBox: Record<ExprName, { x: number; y: number; w: number; h: number }> = {
+    smile: { x: 164.4, y: 878.1, w: 150, h: 180.3 },
+    blink: { x: 428.4, y: 878.1, w: 150, h: 180.3 },
+    neutral: { x: 296.4, y: 878.1, w: 150, h: 180.3 },
+    laugh: { x: 560.4, y: 878.1, w: 150, h: 186.3 },
+    surprised: { x: 692.4, y: 878.1, w: 150, h: 180.3 },
+    thinking: { x: 824.4, y: 878.1, w: 150, h: 180.3 },
+  };
+  const fb = faceBox[pose];
+  const eb = exprBox[expression];
+  const sx = fb.w / eb.w;
+  const sy = fb.h / eb.h;
+  const exprTransform = `translate(${fb.x - eb.x * sx} ${fb.y - eb.y * sy}) scale(${sx} ${sy})`;
 
   return (
-    <svg viewBox="0 0 720 720" width="100%" height="100%" style={{ display: "block", overflow: "visible" }}>
-      <g transform={`translate(${off.x} ${off.y})`}>
-        {/* kaki belakang */}
-        <g transform={rot(hipB.x - off.x, hipB.y - off.y, stepB)}>
-          <RigGroup node={g("leg_back")} />
-        </g>
-        {/* ransel */}
-        <g transform={`translate(0 ${bob})`}>
-          <RigGroup node={g("backpack")} />
-        </g>
-        {/* kaki depan */}
-        <g transform={rot(hipF.x - off.x, hipF.y - off.y, stepA)}>
-          <RigGroup node={g("leg_front")} />
-        </g>
-        {/* badan + tangan pemegang buku */}
-        <g transform={`translate(0 ${bob})`}>
-          <DrawPaths paths={g("neck").paths} />
-          <DrawPaths paths={g("torso").paths} />
-          <RigGroup node={g("torso").groups?.["shoulder_straps"] ?? { paths: [] }} />
-          {/* lengan belakang: pose wave dianimasikan jadi lambaian */}
-          {pose === "wave" ? (
-            <g transform={rot(elbowWave.x - off.x, elbowWave.y - off.y, waveRot)}>
-              <RigGroup node={g("arm_back_upper")} />
-            </g>
-          ) : (
-            <g transform={rot(shoulderWave.x - off.x, shoulderWave.y - off.y, waveRot * 0.4)}>
-              <RigGroup node={g("arm_back_upper")} />
-            </g>
-          )}
-          <DrawPaths paths={g("books").groups?.["book_gold"]?.paths} />
-          <DrawPaths paths={g("books").groups?.["book_red"]?.paths} />
-          <RigGroup node={g("arm_front_upper")} />
-          {/* kepala + wajah (ekspresi dari kit) */}
+    <svg
+      viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`}
+      width="100%"
+      height="100%"
+      style={{ display: "block", overflow: "visible" }}
+    >
+      {/* kaki belakang */}
+      <g transform={rot(hipB.x, hipB.y, stepB)}>
+        <RigGroup node={g("leg_back")} />
+      </g>
+      {/* ransel */}
+      <g transform={`translate(0 ${bob})`}>
+        <RigGroup node={g("backpack")} />
+      </g>
+      {/* kaki depan */}
+      <g transform={rot(hipF.x, hipF.y, stepA)}>
+        <RigGroup node={g("leg_front")} />
+      </g>
+      {/* badan + tangan pemegang buku */}
+      <g transform={`translate(0 ${bob})`}>
+        <DrawPaths paths={g("neck").paths} />
+        <DrawPaths paths={g("torso").paths} />
+        <RigGroup node={g("torso").groups?.["shoulder_straps"] ?? { paths: [] }} />
+        {/* lengan lambaian (pose wave: dirotasi di siku) */}
+        {pose === "wave" ? (
+          <g transform={rot(elbowWave.x, elbowWave.y, waveRot)}>
+            <RigGroup node={g("arm_back_upper")} />
+          </g>
+        ) : (
+          <RigGroup node={g("arm_back_upper")} />
+        )}
+        <DrawPaths paths={g("books").groups?.["book_gold"]?.paths} />
+        <DrawPaths paths={g("books").groups?.["book_red"]?.paths} />
+        <RigGroup node={g("arm_front_upper")} />
+        {/* kepala + wajah (ekspresi kit dipetakan ke bbox wajah pose) */}
+        <g transform={rot(neckP.x, neckP.y, headTilt)}>
           <DrawPaths paths={g("head").groups?.["head_skin"]?.paths} />
           <DrawPaths paths={g("head").groups?.["hair"]?.paths} />
-          <g transform={rot(neckP.x - off.x, neckP.y - off.y, headTilt)}>
-            <DrawPaths paths={g("head").groups?.["head_skin"]?.paths} />
-            <DrawPaths paths={g("head").groups?.["hair"]?.paths} />
-            <DrawPaths paths={exprPaths} />
+          <g transform={exprTransform}>
+            <DrawPaths paths={EXPRESSIONS[expression]} />
           </g>
         </g>
       </g>
@@ -409,17 +427,18 @@ const NewFlatCampusScene: React.FC<NewFlatCampusProps> = (props) => {
       <Tree x={820} y={890} s={1.05} tone="#3E9B4F" delay={1.9 * fps} />
       <Tree x={1000} y={950} s={0.8} tone="#55B96A" delay={2.3 * fps} />
 
-      {/* karakter utama: SVG kit user (Rig mahasiswa elevateCAMPUS) */}
+      {/* karakter utama: SVG kit user (Rig mahasiswa elevateCAMPUS)
+          viewBox pose ~234x617 (rasio 1:2.64) -> box 360x950 supaya tidak gepeng */}
       <div
         style={{
           position: "absolute",
-          left: 150,
-          bottom: 150,
-          width: 780,
-          height: 780,
+          left: 330,
+          bottom: 142,
+          width: 360,
+          height: 950,
           translate: `${charX}px 0px`,
           scale: `${0.7 + 0.3 * seg(frame, 0.8 * fps, 1.6 * fps)}`,
-          transformOrigin: "50% 86%",
+          transformOrigin: "50% 100%",
         }}
       >
         {/* bayangan tanah */}
