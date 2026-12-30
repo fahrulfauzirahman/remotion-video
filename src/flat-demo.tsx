@@ -388,13 +388,13 @@ const FlatDemoScene: React.FC<FlatDemoProps> = (props) => {
       <div
         style={{
           position: "absolute",
-          left: 150,
-          bottom: 236,
-          width: 560,
-          height: 560,
+          left: 170,
+          bottom: 160,
+          width: 720,
+          height: 720,
           translate: `${charX}px ${-charBob * 0.6}px`,
           scale: `${0.7 + 0.3 * seg(frame, 0.8 * fps, 1.6 * fps)}`,
-          transformOrigin: "50% 87%",
+          transformOrigin: "55% 86%",
         }}
       >
         <RigStudent
@@ -405,15 +405,15 @@ const FlatDemoScene: React.FC<FlatDemoProps> = (props) => {
       </div>
 
       {/* dua karakter penggembira (pop-in) */}
-      <div style={{ position: "absolute", left: 96, bottom: 236, width: 150, height: 256, scale: `${Math.max(0.001, usePop(2.6 * fps))}`, transformOrigin: "50% 100%" }}>
+      <div style={{ position: "absolute", left: 36, bottom: 160, width: 190, height: 324, scale: `${Math.max(0.001, usePop(2.6 * fps))}`, transformOrigin: "50% 100%" }}>
         <Student shirt="#4EA8DE" pants="#2E4A67" skin="#F5C99B" hair="#2B211C" />
       </div>
-      <div style={{ position: "absolute", right: 120, bottom: 236, width: 150, height: 256, scale: `${Math.max(0.001, usePop(3.0 * fps))}`, transformOrigin: "50% 100%" }}>
+      <div style={{ position: "absolute", right: 40, bottom: 160, width: 190, height: 324, scale: `${Math.max(0.001, usePop(3.0 * fps))}`, transformOrigin: "50% 100%" }}>
         <Student shirt="#FFD93D" pants="#8A5A33" skin="#C68642" hair="#21150F" hijab />
       </div>
 
-      {/* chip melayang */}
-      <div style={{ position: "absolute", left: 150, top: 1060, display: "flex", gap: 16 }}>
+      {/* chip melayang — digeser turun supaya tidak bertabrakan dengan kepala karakter */}
+      <div style={{ position: "absolute", left: 150, top: 1130, display: "flex", gap: 16 }}>
         <Chip label="Kampus" at={2.2 * fps} tone="#12324F" />
         <Chip label="Teman" at={2.7 * fps} tone="#3E9B4F" />
         <Chip label="Masa depan" at={3.2 * fps} tone="#FF6B6B" />
@@ -473,13 +473,13 @@ const FlatDemoScene: React.FC<FlatDemoProps> = (props) => {
         </div>
       </div>
 
-      {/* CTA */}
+      {/* CTA — di bawah subtitle, di atas kepala karakter supaya tidak menutupi wajah */}
       <div
         style={{
           position: "absolute",
           left: 0,
           right: 0,
-          top: 1178,
+          top: 560,
           display: "flex",
           justifyContent: "center",
           opacity: ctaIn,
