@@ -166,12 +166,12 @@ type TalentKey = { f: number; s: number; tx: number; ty: number };
  *  (kaki diam di tempat), ty negatif mengangkat talent untuk close-up. */
 const TALENT_KEYS: TalentKey[] = [
   { f: 0, s: 1.0, tx: 0, ty: 0 }, // wide pembuka
-  { f: 90, s: 1.22, tx: 0, ty: -50 }, // hook: punch-in ke wajah (0–3s)
-  { f: 150, s: 1.12, tx: -130, ty: -45 }, // tension: geser kiri, panel masuk
-  { f: 264, s: 1.12, tx: -130, ty: -45 }, // tahan sampai "Terus kamu?"
-  { f: 300, s: 1.28, tx: 0, ty: -70 }, // whip kembali ke tengah, tatap kamera
-  { f: 345, s: 1.34, tx: 0, ty: -90 }, // twist: close-up intim
-  { f: 783, s: 1.44, tx: 0, ty: -120 }, // payoff: slow push-in terus-menerus
+  { f: 90, s: 1.18, tx: 0, ty: -25 }, // hook: punch-in ke wajah (0–3s)
+  { f: 150, s: 1.1, tx: -130, ty: -20 }, // tension: geser kiri, panel masuk
+  { f: 264, s: 1.1, tx: -130, ty: -20 }, // tahan sampai "Terus kamu?"
+  { f: 300, s: 1.24, tx: 0, ty: -45 }, // whip kembali ke tengah, tatap kamera
+  { f: 345, s: 1.3, tx: 0, ty: -60 }, // twist: close-up intim
+  { f: 783, s: 1.4, tx: 0, ty: -80 }, // payoff: slow push-in terus-menerus
   { f: 840, s: 1.0, tx: 0, ty: 0 }, // CTA: pull-back ke lebar
   { f: 900, s: 1.0, tx: 0, ty: 0 },
 ];
@@ -406,7 +406,7 @@ const TakutScene: React.FC = () => {
         >
           KAMU SEBENARNYA TAKUT APA?
         </div>
-        <div style={{ fontSize: 56, fontWeight: 900, lineHeight: 1.12, color: C.dark500 }}>
+        <div style={{ fontSize: 50, fontWeight: 900, lineHeight: 1.12, color: C.dark500 }}>
           Temanmu sukses.{" "}
           <span style={{ color: C.red500 }}>Kamu kapan?</span>
         </div>
@@ -417,7 +417,7 @@ const TakutScene: React.FC = () => {
         <div
           style={{
             position: "absolute",
-            top: 430,
+            top: 422,
             left: 60,
             right: 140,
             textAlign: "center",
@@ -431,7 +431,7 @@ const TakutScene: React.FC = () => {
               display: "inline-block",
               backgroundColor: C.gold400,
               color: C.dark900,
-              fontSize: 72,
+              fontSize: 62,
               fontWeight: 900,
               letterSpacing: 2,
               borderRadius: 20,
