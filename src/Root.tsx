@@ -9,6 +9,7 @@ import { GalauJurusanV2Composition } from "./galau-jurusan-v2";
 import { GalauJurusanV3Composition } from "./galau-jurusan-v3";
 import { TakutApaComposition } from "./takut-apa";
 import { CampusVariantsShowcaseComposition } from "./campus-variants-showcase";
+import { ViralSampleComposition } from "./viral-sample";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -29,6 +30,8 @@ export const RemotionRoot: React.FC = () => {
       <TakutApaComposition />
       {/* Showcase 5 varian template dari CampusStudent beku (female/sma/scientist/business/medical). */}
       <CampusVariantsShowcaseComposition />
+      {/* Sample viral 30s "Lima Jurusan, Satu Masa Depan Kamu" — kelima varian, VO+caption, kamera talent. */}
+      <ViralSampleComposition />
       <Folder name="elevateCAMPUS">
         <ElevateCampusComposition />
         <NadiaComposition />
