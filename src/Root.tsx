@@ -8,6 +8,7 @@ import { GalauJurusanComposition } from "./galau-jurusan";
 import { GalauJurusanV2Composition } from "./galau-jurusan-v2";
 import { GalauJurusanV3Composition } from "./galau-jurusan-v3";
 import { TakutApaComposition } from "./takut-apa";
+import { CampusVariantsShowcaseComposition } from "./campus-variants-showcase";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -26,6 +27,8 @@ export const RemotionRoot: React.FC = () => {
       <GalauJurusanV3Composition />
       {/* "Kamu Sebenarnya Takut Apa?" 30s — direct-to-camera, kamera grand per beat. */}
       <TakutApaComposition />
+      {/* Showcase 5 varian template dari CampusStudent beku (female/sma/scientist/business/medical). */}
+      <CampusVariantsShowcaseComposition />
       <Folder name="elevateCAMPUS">
         <ElevateCampusComposition />
         <NadiaComposition />
