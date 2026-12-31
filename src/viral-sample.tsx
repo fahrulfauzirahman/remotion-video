@@ -30,15 +30,16 @@ import type { ExprName, PoseName } from "./campus-student";
  * Alur (ikut beat VO public/vo/viral-sample.mp3, GadisNeural +25% pitch +4Hz):
  *  - 0–3.3s HOOK: Campus Girl punch-in, stempel "KAMU YANG MANA?" + judul.
  *  - 3.8–8.5s: Medical & Scientist masuk satu-satu dari samping (tag nama).
+ *    Hero tetap Campus Girl (pembawa acara) — tidak ada duplikat.
  *  - 8.9–13.6s: Business masuk + SMA (skala 0.84) muncul paling akhir,
  *    bingung — pertanyaan "kuliah di mana?" langsung kena pain point SMA.
  *  - 13.9–18.4s TWIST: whip ke SMA close-up, kartu reframing
  *    "BUKAN JURUSANNYA YANG SALAH." (kata "jurusannya" dicoret merah).
  *  - 18.9–23.8s PAYOFF: 3 chips pertanyaan pop berurutan (minat/kuat/hidup).
- *  - 24.1–26.9s: PULL-BACK lebar — kelima varian berjajar (cast full),
- *    baris selesai satu-satu: "Jurusannya datang sendiri."
- *  - 27–30s CTA: lambaian, pill komentar "KOMEN JURUSAN IMPIANMU ↓",
- *    hashtag solid.
+ *  - 24.1–26.9s: hero memudar, PULL-BACK ke barisan 5 varian BESAR berjajar
+ *    (cast full): "Jurusannya datang sendiri."
+ *  - 27–30s CTA: cast melambai bergantian, pill komentar
+ *    "KOMEN JURUSAN IMPIANMU ↓", hashtag solid.
  * Safe-zone Reels: konten y=270..1490, x=60..940; caption mulai y1340.
  * Frame-verify CI: wajah tidak tertutup kartu, kaki tidak masuk caption.
  */
@@ -176,7 +177,10 @@ const TalentRig: React.FC<{
   />
 );
 
-/** Talent utama: satu wadah 1013x675 (framing TakutApa), varian berganti per beat. */
+/** Talent utama: satu wadah 1013x675 (framing TakutApa). Campus Girl jadi
+ *  pembawa acara selama 0–13.9s; varian SMA mengambil alih saat twist.
+ *  fadeOut dipakai saat pull-back cast (24.1s): hero menyusut & memudar
+ *  supaya barisan 5 varian tampil sebagai visual utama. */
 const HeroTalent: React.FC<{
   frame: number;
   fps: number;
@@ -189,59 +193,35 @@ const HeroTalent: React.FC<{
   phase: number;
   microDriftY: number;
   introScale: number;
-}> = ({ frame, talent, variant, pose, expression, waveAmp, nod, phase, microDriftY, introScale }) => {
-  const tagIn = seg(frame, fpsOf(3.9), fpsOf(4.4));
-  const tagOut = 1 - seg(frame, fpsOf(7.9), fpsOf(8.4));
-  const tagVis = variant === "medical" ? tagIn * tagOut : 0;
+  fadeOut: number;
+}> = ({ talent, variant, pose, expression, waveAmp, nod, phase, microDriftY, introScale, fadeOut }) => {
   return (
-    <>
+    <div
+      style={{
+        position: "absolute",
+        left: 33,
+        top: 643,
+        width: 1013,
+        height: 675,
+        opacity: 1 - fadeOut,
+        scale: `${introScale * talent.s * (1 - 0.3 * fadeOut)}`,
+        translate: `${talent.tx}px ${talent.ty + microDriftY - 50 * fadeOut}px`,
+        transformOrigin: "50% 100%",
+      }}
+    >
       <div
         style={{
           position: "absolute",
-          left: 33,
-          top: 643,
-          width: 1013,
-          height: 675,
-          scale: `${introScale * talent.s}`,
-          translate: `${talent.tx}px ${talent.ty + microDriftY}px`,
-          transformOrigin: "50% 100%",
+          left: "18%",
+          right: "10%",
+          bottom: "4%",
+          height: 22,
+          borderRadius: "50%",
+          backgroundColor: "rgba(23,13,10,0.14)",
         }}
-      >
-        <div
-          style={{
-            position: "absolute",
-            left: "18%",
-            right: "10%",
-            bottom: "4%",
-            height: 22,
-            borderRadius: "50%",
-            backgroundColor: "rgba(23,13,10,0.14)",
-          }}
-        />
-        <TalentRig variant={variant} pose={pose} expression={expression} waveAmp={waveAmp} nod={nod} phase={phase} />
-      </div>
-      {tagVis > 0.01 && (
-        <div
-          style={{
-            position: "absolute",
-            left: 620,
-            top: 830,
-            opacity: tagVis,
-            translate: `${(1 - tagIn) * 60}px 0px`,
-            backgroundColor: ACCENT.medical,
-            color: C.cream50,
-            borderRadius: 999,
-            padding: "8px 20px",
-            fontSize: 23,
-            fontWeight: 900,
-            letterSpacing: 1.2,
-            boxShadow: "0 10px 22px rgba(23,13,10,0.25)",
-          }}
-        >
-          {TAG_LABEL.medical} 🩺
-        </div>
-      )}
-    </>
+      />
+      <TalentRig variant={variant} pose={pose} expression={expression} waveAmp={waveAmp} nod={nod} phase={phase} />
+    </div>
   );
 };
 
@@ -314,7 +294,9 @@ const SideCharacter: React.FC<{
   );
 };
 
-/** Cast penuh di pull-back (24.1–30s): kelima varian sejajar, pop berurutan. */
+/** Cast penuh di pull-back (24.1–30s): kelima varian sejajar BESAR
+ *  (wadah 170x113 di lebar 880 — sebelum ini 170px terlalu kecil dan
+ *  tenggelam di bawah hero). Pop berurutan + bounce halus. */
 const CastLine: React.FC<{ active: boolean }> = ({ active }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -335,12 +317,12 @@ const CastLine: React.FC<{ active: boolean }> = ({ active }) => {
             key={v}
             style={{
               position: "absolute",
-              left: 70 + i * 176,
-              top: 900,
-              width: 170,
-              height: 113,
+              left: 65 + i * 176,
+              top: 560,
+              width: 176,
+              height: 118,
               opacity: Math.max(0.001, Math.min(1, pop)),
-              scale: `${Math.max(0.001, popC) * meta.scale}`,
+              scale: `${Math.max(0.001, popC) * meta.scale * 2.7}`,
               translate: `0px ${-bounce}px`,
               transformOrigin: "50% 100%",
             }}
@@ -416,16 +398,16 @@ const ViralScene: React.FC = () => {
   const { fps } = useVideoConfig();
   const t = frame / fps;
 
-  // --- varian hero berganti per beat VO ---
-  let hero: CampusVariantName = "female";
-  if (frame >= fpsOf(T.twist)) hero = "sma";
-  else if (frame >= fpsOf(T.businessIn)) hero = "female";
-  else if (frame >= fpsOf(T.scientistIn)) hero = "scientist";
-  else if (frame >= fpsOf(T.medicalIn)) hero = "medical";
+  // --- varian hero: Campus Girl pembawa acara (0–13.9s), SMA saat twist.
+  // Varian lain masuk sebagai karakter samping (bukan hero) supaya tidak
+  // pernah ada duplikat yang sama di satu frame.
+  const hero: CampusVariantName = frame >= fpsOf(T.twist) ? "sma" : "female";
+  const heroFadeOut = seg(frame, fpsOf(T.pullback), fpsOf(T.pullback) + 0.7);
 
   // --- ekspresi & pose per beat ---
   const blinkOn = (t % 2.6) > 2.45 && t > 1.0;
-  const pose: PoseName = frame >= fpsOf(T.cta) || hero === "female" && frame < fpsOf(T.medicalIn) ? "wave" : "hold";
+  const pose: PoseName =
+    frame >= fpsOf(T.cta) || (hero === "female" && frame < fpsOf(T.medicalIn)) ? "wave" : "hold";
   let expression: ExprName;
   if (blinkOn) expression = "blink";
   else if (frame < fpsOf(T.medicalIn)) expression = "surprised"; // hook: kaget
@@ -545,6 +527,7 @@ const ViralScene: React.FC = () => {
         phase={phase}
         microDriftY={microDriftY}
         introScale={introScale}
+        fadeOut={heroFadeOut}
       />
 
       {/* karakter samping per beat (keluar sebelum beat berikutnya) */}
@@ -589,12 +572,12 @@ const ViralScene: React.FC = () => {
         </div>
       </div>
 
-      {/* stempel hook */}
+      {/* stempel hook — di bawah judul 2 baris (judul berakhir ~y455) */}
       {frame < fpsOf(2.9) && (
         <div
           style={{
             position: "absolute",
-            top: 422,
+            top: 472,
             left: 60,
             right: 140,
             textAlign: "center",
