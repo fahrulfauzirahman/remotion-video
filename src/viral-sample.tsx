@@ -318,7 +318,7 @@ const CastLine: React.FC<{ active: boolean }> = ({ active }) => {
             style={{
               position: "absolute",
               left: 65 + i * 176,
-              top: 560,
+              top: 930,
               width: 176,
               height: 118,
               opacity: Math.max(0.001, Math.min(1, pop)),
